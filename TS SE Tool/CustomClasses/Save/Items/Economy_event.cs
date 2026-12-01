@@ -8,14 +8,21 @@ namespace TS_SE_Tool.Save.Items
 {
     class Economy_event : SiiNBlockCore
     {
-        internal uint time { get; set; } = 0;
+        internal SaveNumber time { get; set; } = 0;
 
         internal string unit_link { get; set; } = "";
 
-        internal int param { get; set; } = 0;
+        internal SaveNumber param { get; set; } = 0;
 
         internal Economy_event()
         { }
+
+        internal Economy_event(SaveNumber _time, string _unit_link, SaveNumber _param)
+        {
+            time = _time;
+            unit_link = _unit_link;
+            param = _param;
+        }
 
         internal Economy_event(string[] _input)
         {
@@ -39,6 +46,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -46,7 +58,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "time":
                             {
-                                time = uint.Parse(dataLine);
+                                time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -58,15 +70,24 @@ namespace TS_SE_Tool.Save.Items
 
                         case "param":
                             {
-                                param = int.Parse(dataLine);
+                                // [fix] the game writes unsigned event params (e.g. 2147483648)
+                                param = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -85,6 +106,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" param: " + param.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

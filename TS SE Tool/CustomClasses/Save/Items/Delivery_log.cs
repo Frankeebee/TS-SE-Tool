@@ -8,11 +8,11 @@ namespace TS_SE_Tool.Save.Items
 {
     class Delivery_log : SiiNBlockCore
     {
-        internal int version { get; set; } = 0;
+        internal SaveNumber version { get; set; } = 0;
 
         internal List<string> entries { get; set; } = new List<string>();
 
-        internal int cached_jobs_count { get; set; } = 0;
+        internal SaveNumber cached_jobs_count { get; set; } = 0;
 
         internal Delivery_log()
         { }
@@ -40,6 +40,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -47,13 +52,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "version":
                             {
-                                version = int.Parse(dataLine);
+                                version = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "entries":
                             {
-                                entries.Capacity = int.Parse(dataLine);
+                                entries.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -65,15 +70,23 @@ namespace TS_SE_Tool.Save.Items
 
                         case "cached_jobs_count":
                             {
-                                cached_jobs_count = int.Parse(dataLine);
+                                cached_jobs_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -98,6 +111,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" cached_jobs_count: " + cached_jobs_count.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

@@ -34,6 +34,11 @@ namespace TS_SE_Tool.Save.Items
 
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -44,6 +49,13 @@ namespace TS_SE_Tool.Save.Items
                             profit_log = dataLine;
                             break;
                         }
+                
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
                 }
             }
         }
@@ -62,6 +74,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" profit_log: " + profit_log);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

@@ -12,10 +12,10 @@ namespace TS_SE_Tool.Save.Items
     {
         internal List<SCS_Float> offence_timer { get; set; } = new List<SCS_Float>();
 
-        internal List<int> offence_counter { get; set; } = new List<int>();
+        internal List<SaveNumber> offence_counter { get; set; } = new List<SaveNumber>();
 
         internal List<bool> offence_valid { get; set; } = new List<bool>();
-        
+
         internal Police_Ctrl()
         { }
 
@@ -41,6 +41,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -48,7 +53,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "offence_timer":
                             {
-                                offence_timer.Capacity = int.Parse(dataLine);
+                                offence_timer.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -60,19 +65,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "offence_counter":
                             {
-                                offence_counter.Capacity = int.Parse(dataLine);
+                                offence_counter.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("offence_counter["):
                             {
-                                offence_counter.Add(int.Parse(dataLine));
+                                offence_counter.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "offence_valid":
                             {
-                                offence_valid.Capacity = int.Parse(dataLine);
+                                offence_valid.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -81,12 +86,20 @@ namespace TS_SE_Tool.Save.Items
                                 offence_valid.Add(bool.Parse(dataLine));
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -115,6 +128,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < offence_valid.Count; i++)
                 returnSB.AppendLine(" offence_valid[" + i + "]: " + offence_valid[i].ToString().ToLower());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

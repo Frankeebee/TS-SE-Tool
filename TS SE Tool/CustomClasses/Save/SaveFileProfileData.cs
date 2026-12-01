@@ -21,63 +21,58 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
+
 using TS_SE_Tool.Utilities;
+using TS_SE_Tool.Save.DataFormat;
+using TS_SE_Tool.Save.Items;
 
 namespace TS_SE_Tool
 {
-    public class SaveFileProfileData
+    class SaveFileProfileData : SiiNBlockCore
     {
         internal string  UserProfileNameless    { get; set; } = "";
 
         //---
-        public bool     GenederMale         { get; set; } = false;
-        internal ushort Face                { get; set; } = 0;
+        internal bool   GenderMale         { get; set; } = false;
+        internal SaveNumber Face                { get; set; } = 0;
         internal string Brand               { get; set; } = "";
 
-        public string   Logo                { get; set; } = "";
+        internal string Logo                { get; set; } = "";
 
-        internal string CompanyName         { get; set; } = "";
-        internal string _CompanyName
-        {
-            get
-            {
-                return TextUtilities.FromStringToOutputString(CompanyName);
-            }
-            set
-            {
-                CompanyName = TextUtilities.CheckAndClearStringFromQuotes(value);
-            }
-        }
+        internal SCS_String CompanyName         { get; set; } = "";
 
         //---
         internal string MapPath             { get; set; } = "";
 
         //---
-        public uint     CachedExperiencePoints  { get; set; } = 0;
-        public uint     CachedDistance          { get; set; } = 0;
+        internal SaveNumber   CachedExperiencePoints  { get; set; } = 0;
+        internal SaveNumber   CachedDistance          { get; set; } = 0;
 
         //---
         #region UserData
 
-        internal uint       UserDataSize            { get; set; } = 0;
+        internal SaveNumber       UserDataSize            { get; set; } = 0;
 
-        internal uint?      ud0_WoTTime             { get; set; } = null;   //0 WoT profile connection date
+        internal SaveNumber?  ud0_WoTTime             { get; set; } = null;   //0 WoT profile connection date
         internal string     ud1_WoTLicensePlate     { get; set; } = "";     //1 WoT licenseplate
         internal string     ud2_SomeCheckSum        { get; set; } = "";     //2 ???
-        internal byte?      ud3_WoTConnected        { get; set; } = null;   //3 isWoTConnected?
-        public decimal      ud4_RoadsExplored       { get; set; } = 0.0M;   //4 Road explored persentage
-        public uint         ud5_DeliveriesFinished  { get; set; } = 0;      //5 Finished deliveries
-        public uint         ud6_OwnedTrucks         { get; set; } = 0;      //6 Owned trucks count
-        public uint         ud7_OwnedGaradesSmall   { get; set; } = 0;      //7 Small garages 
-        public uint         ud8_OwnedGaradesLarge   { get; set; } = 0;      //8 Large garages
-        public ulong        ud9_GameTimeSpent       { get; set; } = 0;      //9 Game time spent
-        public uint         ud10_RealTimeSpent      { get; set; } = 0;      //10 Real time spent
-        public string       ud11_CurrentTruck       { get; set; } = "";     //11 Current truck //brand.model
-        public List<string> ud12_OwnedTruckList = new List<string>();       //12 Owned trucks //brand.model:count,brand.model:count,...;
+        internal SaveNumber?  ud3_WoTConnected        { get; set; } = null;   //3 isWoTConnected?
+        internal decimal      ud4_RoadsExplored       { get; set; } = 0.0M;   //4 Road explored persentage
+        internal SaveNumber   ud5_DeliveriesFinished  { get; set; } = 0;      //5 Finished deliveries
+        internal SaveNumber   ud6_OwnedTrucks         { get; set; } = 0;      //6 Owned trucks count
+        internal SaveNumber   ud7_OwnedGaradesSmall   { get; set; } = 0;      //7 Small garages 
+        internal SaveNumber   ud8_OwnedGaradesLarge   { get; set; } = 0;      //8 Large garages
+        internal SaveNumber   ud9_GameTimeSpent       { get; set; } = 0;      //9 Game time spent
+        internal SaveNumber   ud10_RealTimeSpent      { get; set; } = 0;      //10 Real time spent
+        internal string ud11_CurrentTruck { get; set; } = "";
+        // 当前卡车标识（brand.model）。反序列化时总是从 user_data[11] 读入；
+        // // 但序列化 user_data[11] 是否写出由 ud15_SomeUserData 是否为空决定，见 user_data_11。
+
+        internal List<string> ud12_OwnedTruckList = new List<string>();       //12 Owned trucks //brand.model:count,brand.model:count,...;
         internal string     ud13_SomeUserData       { get; set; } = "";     //13 ???
-        internal uint?      ud14_SomeUserData       { get; set; } = null;   //14 ??? //0
+        internal SaveNumber?  ud14_SomeUserData       { get; set; } = null;   //14 ??? //0
         internal string     ud15_SomeUserData       { get; set; } = "";     //15 ??? //production
-        public uint         ud16_OwnedTrailers      { get; set; } = 0;      //16 Owned trailers
+        internal SaveNumber   ud16_OwnedTrailers      { get; set; } = 0;      //16 Owned trailers
 
         #region user data backend
 
@@ -89,7 +84,7 @@ namespace TS_SE_Tool
                 return ((ud0_WoTTime != null) ? ud0_WoTTime.ToString() : "\"\"");
             }
             set {
-                ud0_WoTTime = (value != "\"\"") ? uint.Parse(value.Trim(charsToTrim)) : (uint?)null;
+                ud0_WoTTime = (value != "\"\"") ? SaveNumber.Parse(value.Trim(charsToTrim)) : (SaveNumber?)null;
             }
         }
 
@@ -117,7 +112,7 @@ namespace TS_SE_Tool
             get { return ((ud3_WoTConnected != null) ? ud3_WoTConnected.ToString() : "\"\""); }
             set
             {
-                ud3_WoTConnected = (value != "\"\"") ? byte.Parse(value.Trim(charsToTrim)) : (byte?)null;
+                ud3_WoTConnected = (value != "\"\"") ? SaveNumber.Parse(value.Trim(charsToTrim)) : (SaveNumber?)null;
             }
         }
 
@@ -135,7 +130,7 @@ namespace TS_SE_Tool
             get { return ud5_DeliveriesFinished.ToString(); }
             set
             {
-                ud5_DeliveriesFinished = uint.Parse(value);
+                ud5_DeliveriesFinished = SaveNumber.Parse(value);
             }
         }
 
@@ -144,7 +139,7 @@ namespace TS_SE_Tool
             get { return ud6_OwnedTrucks.ToString(); }
             set
             {
-                ud6_OwnedTrucks = uint.Parse(value);
+                ud6_OwnedTrucks = SaveNumber.Parse(value);
             }
         }
 
@@ -153,7 +148,7 @@ namespace TS_SE_Tool
             get { return ud7_OwnedGaradesSmall.ToString(); }
             set
             {
-                ud7_OwnedGaradesSmall = uint.Parse(value);
+                ud7_OwnedGaradesSmall = SaveNumber.Parse(value);
             }
         }
 
@@ -162,7 +157,7 @@ namespace TS_SE_Tool
             get { return ud8_OwnedGaradesLarge.ToString(); }
             set
             {
-                ud8_OwnedGaradesLarge = uint.Parse(value);
+                ud8_OwnedGaradesLarge = SaveNumber.Parse(value);
             }
         }
 
@@ -171,7 +166,7 @@ namespace TS_SE_Tool
             get { return ud9_GameTimeSpent.ToString(); }
             set
             {
-                ud9_GameTimeSpent = uint.Parse(value);
+                ud9_GameTimeSpent = SaveNumber.Parse(value);
             }
         }
 
@@ -180,12 +175,14 @@ namespace TS_SE_Tool
             get { return ud10_RealTimeSpent.ToString(); }
             set
             {
-                ud10_RealTimeSpent = uint.Parse(value);
+                ud10_RealTimeSpent = SaveNumber.Parse(value);
             }
         }
 
         private string user_data_11
         {
+            // 序列化规则：ud15_SomeUserData 为空时，user_data[11] 固定输出 ""，
+            // 即使 ud11_CurrentTruck 有值；ud15_SomeUserData 非空时才输出 "ud11_CurrentTruck"
             get
             {
                 return (!string.IsNullOrEmpty(ud15_SomeUserData) ? "\"" + ud11_CurrentTruck + "\"" : "\"\"");
@@ -223,7 +220,7 @@ namespace TS_SE_Tool
                 return ((ud14_SomeUserData != null) ? ud14_SomeUserData.ToString() : "\"\""); }
             set
             {
-                ud14_SomeUserData = (value != "\"\"") ? uint.Parse(value.Trim(charsToTrim)) : (uint?)null;
+                ud14_SomeUserData = (value != "\"\"") ? SaveNumber.Parse(value.Trim(charsToTrim)) : (SaveNumber?)null;
             }
         }
 
@@ -242,7 +239,7 @@ namespace TS_SE_Tool
             get { return ud16_OwnedTrailers.ToString(); }
             set
             {
-                ud16_OwnedTrailers = uint.Parse(value);
+                ud16_OwnedTrailers = SaveNumber.Parse(value);
             }
         }
 
@@ -250,61 +247,33 @@ namespace TS_SE_Tool
 
         #endregion
 
-        internal uint   Customization   { get; set; } = 0;      //in bit flag format
+        internal SaveNumber   Customization   { get; set; } = 0;      //in bit flag format
 
         internal List<string>   ActiveMods;                     //Count
 
-        internal List<ushort>   CachedStats;                    //cached_stats
+        internal List<SaveNumber>   CachedStats;                    //cached_stats
 
-        internal List<ushort>   CachedDiscovery;                //cached_discovery
+        internal List<SaveNumber>   CachedDiscovery;                //cached_discovery
 
         //End
-        internal byte   Version         { get; set; } = 0;      //profile data format version
+        internal SaveNumber   Version         { get; set; } = 0;      //profile data format version
 
-        internal string OnlineUserName  { get; set; } = "";
-        internal string _OnlineUserName
-        {
-            get
-            {
-                return TextUtilities.FromStringToOutputString(OnlineUserName);
-            }
-            set
-            {
-                OnlineUserName = TextUtilities.CheckAndClearStringFromQuotes(value);
-            }
-        }
+        internal SCS_String OnlineUserName  { get; set; } = "";
 
-        internal string OnlinePassword  { get; set; } = "";
-        internal string _OnlinePassword
-        {
-            get
-            {
-                return TextUtilities.FromStringToOutputString(OnlinePassword);
-            }
-            set
-            {
-                OnlinePassword = TextUtilities.CheckAndClearStringFromQuotes(value);
-            }
-        }
+        internal SCS_String OnlinePassword  { get; set; } = "";
 
-        internal string ProfileName     { get; set; } = "";
-        internal string _ProfileName
-        {
-            get
-            {
-                return TextUtilities.FromStringToOutputString(ProfileName);
-            }
-            set
-            {
-                ProfileName = TextUtilities.CheckAndClearStringFromQuotes(value);
-            }
-        }
+        internal SCS_String ProfileName     { get; set; } = "";
 
-        public uint     CreationTime    { get; set; } = 0;
-        public uint     SaveTime        { get; set; } = 0;
+        internal SaveNumber   CreationTime    { get; set; } = 0;
+        internal SaveNumber   SaveTime        { get; set; } = 0;
 
         //====
-        Dictionary<string, string> unsortedDataDictionary = new Dictionary<string, string>();
+
+        internal bool isEdited { get; set; } = false;
+
+        int unsortedOrder = 0;
+
+        Dictionary<int, List<string>> unsortedDataDict = new Dictionary<int, List<string>>();
 
         //====
         private char[] charsToTrim = new char[] { '"' };
@@ -316,81 +285,11 @@ namespace TS_SE_Tool
             set { this.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(this, value, null); }
         }
 
-        //Methods
-        //
-        public int[] getPlayerLvl()
-        {
-            int CurrentLVL = 0, lvlthreshhold = 0;
-            int[] Result;
-
-            foreach (int lvlstep in Globals.PlayerLevelUps)
-            {
-                lvlthreshhold += lvlstep;
-
-                if (CachedExperiencePoints < lvlthreshhold)                
-                    return Result = new int[] { CurrentLVL, lvlthreshhold};
-                                   
-                else                
-                    CurrentLVL++;                
-            }
-            
-            int finalthreshhold = Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
-
-            do
-            {
-                lvlthreshhold += finalthreshhold;
-
-                if (CachedExperiencePoints < lvlthreshhold)
-                    return Result = new int[] { CurrentLVL, lvlthreshhold };
-                else
-                    CurrentLVL++;
-            } while (true);
-        }
-
-        public string getPlayerLvlName(List<LevelNames> _playerLevelNames, int _playerlvl)
-        {
-            for (int i = _playerLevelNames.Count - 1; i >= 0; i--)
-                if (_playerLevelNames[i].LevelLimit <= _playerlvl)
-                {
-                    return _playerLevelNames[i].LevelName;
-                }
-            return "";
-        }
-
-        public string getProfileSummary(List<LevelNames> _playerLevelNames)
-        {
-            List<string> _newText = new List<string>();
-
-            int _playerlvl = getPlayerLvl()[0];
-            string _playerLvlName = getPlayerLvlName(_playerLevelNames, _playerlvl);
-
-            _newText.Add("Trucking since: " + DateTimeOffset.FromUnixTimeSeconds(CreationTime).DateTime.ToLocalTime().ToString());
-            _newText.Add(_playerLvlName + " (Level " + _playerlvl.ToString() + ")");
-            _newText.Add("Distance driven: " + CachedDistance + " km");
-            _newText.Add("Roads explored: " + (ud4_RoadsExplored * 100).ToString("0.00") + "%");
-            _newText.Add("Deliveries finished: " + ud5_DeliveriesFinished);
-            _newText.Add("Owned Garages: small: " + ud7_OwnedGaradesSmall + ", large: " + ud8_OwnedGaradesLarge);
-            _newText.Add("Owned Trucks: " + ud6_OwnedTrucks);
-            _newText.Add("Owned Trailers: " + ud16_OwnedTrailers);
-            _newText.Add("Total game time spent: " + ud9_GameTimeSpent / 1440 + " day(s) " + Math.Floor(((decimal)(ud9_GameTimeSpent % 1440) / 1440) * 24) + " hour(s)");
-            _newText.Add("Playing time: " + ud10_RealTimeSpent / 60 + " h " + ud10_RealTimeSpent % 60 + " min");
-
-            StringBuilder sbResult = new StringBuilder();
-
-            foreach(string _line in _newText)
-                sbResult.AppendLine(_line);
-
-            return sbResult.ToString();
-        }
-
-        //
         public void ProcessData(string[] _fileLines)
         {
             string[] lineParts;
             string currentLine = "";
             string tagLine = "", dataLine = "";
-
-            byte exitLoopMarker = 2;
 
             for (int lineNumber = 0; lineNumber < _fileLines.Length; lineNumber++)
             {
@@ -408,291 +307,415 @@ namespace TS_SE_Tool
                     tagLine = currentLine.Trim();
                     dataLine = "";
                 }
-
-                switch (tagLine)
+                try
                 {
-                    case "SiiNunit":
-                    case "":
-                        {
-                            break;
-                        }
-
-                    case "{":
-                        {
-                            break;
-                        }
-                    case "}":
-                        {
-                            --exitLoopMarker;
-
-                            if (exitLoopMarker <= 0)
-                                goto endOfProcessData;
-
-                            break;
-                        }
-
-                    case "user_profile":
-                        {
-                            UserProfileNameless = dataLine.Split(new char[] { '{' })[0].Trim();
-                            break;
-                        }
-
-                    case "face":
-                        {
-                            Face = ushort.Parse(dataLine);
-                            break;
-                        }
-
-                    case "brand":
-                        {
-                            Brand = dataLine;
-                            break;
-                        }
-
-                    case "map_path":
-                        {
-                            MapPath = dataLine;
-                            break;
-                        }
-
-                    case "logo":
-                        {
-                            Logo = dataLine;
-                            break;
-                        }
-
-                    case "company_name":
-                        {
-                            _CompanyName = dataLine;
-                            break;
-                        }
-
-                    case "male":
-                        {
-                            GenederMale = bool.Parse(dataLine);
-                            break;
-                        }
-
-                    case "cached_experience":
-                        {
-                            CachedExperiencePoints = uint.Parse(dataLine);
-                            break;
-                        }
-
-                    case "cached_distance":
-                        {
-                            CachedDistance = uint.Parse(dataLine);
-                            break;
-                        }
-
-                    case "user_data":
-                        {
-                            UserDataSize = uint.Parse(dataLine);
-
-                            user_data_array = new string[UserDataSize];
-
-                            for (int i = 0; i < UserDataSize; i++)
+                    switch (tagLine)
+                    {
+                        case "SiiNunit":
                             {
-                                lineNumber++;
-                                lineParts = _fileLines[lineNumber].Split(new char[] { ':' }, 2);
-
-                                string udNumber = lineParts[0].Split(new char[] { '[', ']' }, 3)[1];
-                                string udValue = lineParts[1].Trim();
-
-                                string propertyName = "user_data_" + i.ToString();
-
-                                if (this.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic) != null)
-                                    this[propertyName] = udValue;
-
-                                user_data_array[int.Parse(udNumber)] = udValue;
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
+                                break;
                             }
-                            break;
-                        }
-
-                    case "active_mods":
-                        {
-                            ActiveMods = new List<string>(int.Parse(dataLine));
-
-                            for (int x = 0; x < ActiveMods.Capacity; x++)
+                        case "":
+                        case "{":
                             {
-                                lineNumber++;
-                                lineParts = _fileLines[lineNumber].Split(new char[] { ':' }, 2);
-                                ActiveMods.Add(lineParts[1].Trim());
+                                break;
                             }
-                            break;
-                        }
-
-                    case "customization":
-                        {
-                            Customization = uint.Parse(dataLine);
-                            break;
-                        }
-
-                    case "cached_stats":
-                        {
-                            CachedStats = new List<ushort>(int.Parse(dataLine));
-
-                            for (int x = 0; x < CachedStats.Capacity; x++)
+                        case "}":
                             {
-                                lineNumber++;
-                                lineParts = _fileLines[lineNumber].Split(new char[] { ':' });
-                                CachedStats.Add(ushort.Parse(lineParts[1].Trim()));
+                                unsortedOrder++;
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
+                                break;
                             }
-                            break;
-                        }
 
-                    case "cached_discovery":
-                        {
-                            CachedDiscovery = new List<ushort>(int.Parse(dataLine));
-
-                            for (int x = 0; x < CachedDiscovery.Capacity; x++)
+                        case "user_profile":
                             {
-                                lineNumber++;
-                                lineParts = _fileLines[lineNumber].Split(new char[] { ':' });
-                                CachedDiscovery.Add(ushort.Parse(lineParts[1].Trim()));
+                                unsortedOrder++;
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
+
+                                UserProfileNameless = dataLine.Split(new char[] { '{' })[0].Trim();
+                                break;
                             }
-                            break;
-                        }
 
-                    case "version":
-                        {
+                        case "face":
+                            {
+                                Face = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                            Version = byte.Parse(dataLine);
-                            break;
-                        }
-                        
-                    case "online_user_name":
-                        {
-                            _OnlineUserName = dataLine;
-                            break;
-                        }
+                        case "brand":
+                            {
+                                Brand = dataLine;
+                                break;
+                            }
 
-                    case "online_password":
-                        {
-                            _OnlinePassword = dataLine;
-                            break;
-                        }
+                        case "map_path":
+                            {
+                                MapPath = dataLine;
+                                break;
+                            }
 
-                    case "profile_name":
-                        {
-                            _ProfileName = dataLine;
-                            break;
-                        }
+                        case "logo":
+                            {
+                                Logo = dataLine;
+                                break;
+                            }
 
-                    case "creation_time":
-                        {
-                            CreationTime = uint.Parse(dataLine);
-                            break;
-                        }
+                        case "company_name":
+                            {
+                                CompanyName = dataLine;
+                                break;
+                            }
 
-                    case "save_time":
-                        {
-                            SaveTime = uint.Parse(dataLine);
-                            break;
-                        }
-                        
-                    default:
-                        {
-                            unsortedDataDictionary.Add(tagLine, dataLine);
-                            break;
-                        }
+                        case "male":
+                            {
+                                GenderMale = bool.Parse(dataLine);
+                                break;
+                            }
+
+                        case "cached_experience":
+                            {
+                                CachedExperiencePoints = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "cached_distance":
+                            {
+                                CachedDistance = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "user_data":
+                            {
+                                UserDataSize = SaveNumber.Parse(dataLine);
+                                int userDataCapacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                user_data_array = new string[userDataCapacity];
+
+                                for (int i = 0; i < userDataCapacity; i++)
+                                {
+                                    lineNumber++;
+                                    lineParts = _fileLines[lineNumber].Split(new char[] { ':' }, 2);
+
+                                    string udNumber = lineParts[0].Split(new char[] { '[', ']' }, 3)[1];
+                                    string udValue = lineParts[1].Trim();
+
+                                    string propertyName = "user_data_" + i.ToString();
+
+                                    if (this.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic) != null)
+                                        this[propertyName] = udValue;
+
+                                    int udIndex = SaveNumber.ParseIndex(udNumber, this, currentLine, user_data_array.Length);
+                                    if (udIndex >= 0) user_data_array[udIndex] = udValue;
+                                }
+                                break;
+                            }
+
+                        case "active_mods":
+                            {
+                                ActiveMods = new List<string>(SaveNumber.ParseCapacity(dataLine, this, currentLine));
+
+                                for (int x = 0; x < ActiveMods.Capacity; x++)
+                                {
+                                    lineNumber++;
+                                    lineParts = _fileLines[lineNumber].Split(new char[] { ':' }, 2);
+                                    ActiveMods.Add(lineParts[1].Trim());
+                                }
+                                break;
+                            }
+
+                        case "customization":
+                            {
+                                Customization = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "cached_stats":
+                            {
+                                CachedStats = new List<SaveNumber>(SaveNumber.ParseCapacity(dataLine, this, currentLine));
+
+                                for (int x = 0; x < CachedStats.Capacity; x++)
+                                {
+                                    lineNumber++;
+                                    lineParts = _fileLines[lineNumber].Split(new char[] { ':' });
+                                    CachedStats.Add(SaveNumber.Parse(lineParts[1].Trim()));
+                                }
+                                break;
+                            }
+
+                        case "cached_discovery":
+                            {
+                                CachedDiscovery = new List<SaveNumber>(SaveNumber.ParseCapacity(dataLine, this, currentLine));
+
+                                for (int x = 0; x < CachedDiscovery.Capacity; x++)
+                                {
+                                    lineNumber++;
+                                    lineParts = _fileLines[lineNumber].Split(new char[] { ':' });
+                                    CachedDiscovery.Add(SaveNumber.Parse(lineParts[1].Trim()));
+                                }
+                                break;
+                            }
+
+                        case "version":
+                            {
+                                Version = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "online_user_name":
+                            {
+                                OnlineUserName = dataLine;
+                                break;
+                            }
+
+                        case "online_password":
+                            {
+                                OnlinePassword = dataLine;
+                                break;
+                            }
+
+                        case "profile_name":
+                            {
+                                ProfileName = dataLine;
+                                break;
+                            }
+
+                        case "creation_time":
+                            {
+                                CreationTime = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "save_time":
+                            {
+                                SaveTime = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        default:
+                            {
+                                unsortedDataDict[unsortedOrder].Add(currentLine);
+
+                                IO_Utilities.InfoLogWriter(WriteErrorMsg(tagLine, dataLine));
+                                break;
+                            }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    PreserveRawLine(currentLine);
+                    if (unsortedDataDict.ContainsKey(unsortedOrder))
+                        unsortedDataDict[unsortedOrder].Add(currentLine);
+                    IO_Utilities.ErrorLogWriter(WriteErrorMsg(ex.Message, tagLine, dataLine));
+                    continue;
                 }
             }
-
-            endOfProcessData:;
         }
 
-        public string GetTextFileFormat()
+        public string PrintOut()
         {
+            int unsortedOrder = 0;
+
             StringBuilder sbResult = new StringBuilder();
+            void writeField(string tag, object value)
+            {
+                if (!IsRawPreserved(tag))
+                    sbResult.AppendLine(" " + tag + ": " + value);
+            }
+
+
+            bool verCheck4 = (new sbyte[] { 4 }).Any(x => x == Version);
+            bool verCheck5 = (new sbyte[] { 5, 6 }).Any(x => x == Version);
 
             sbResult.AppendLine("SiiNunit");
             sbResult.AppendLine("{");
 
-            sbResult.AppendLine("user_profile : " + UserProfileNameless + " {");
-            sbResult.AppendLine(" face: " + Face.ToString());
-            sbResult.AppendLine(" brand: " + Brand);
-            sbResult.AppendLine(" map_path: " + MapPath);
-            sbResult.AppendLine(" logo: " + Logo);
-            sbResult.AppendLine(" company_name: " + _CompanyName);
-            sbResult.AppendLine(" male: " + GenederMale.ToString().ToLower());
-            sbResult.AppendLine(" cached_experience: " + CachedExperiencePoints.ToString());
-            sbResult.AppendLine(" cached_distance: " + CachedDistance.ToString());
+            writeUnsortedLines();
 
-            bool verCheck4 = (new sbyte[] { 4 }).Any(x => x == Version);
+            sbResult.AppendLine("user_profile : " + UserProfileNameless + " {");
+            writeField("face", Face.ToString());
+            writeField("brand", Brand);
+            writeField("map_path", MapPath);
+            writeField("logo", Logo);
+            writeField("company_name", CompanyName.ToString());
+            writeField("male", GenderMale.ToString().ToLower());
+            writeField("cached_experience", CachedExperiencePoints.ToString());
+            writeField("cached_distance", CachedDistance.ToString());
+
             if (verCheck4)
-                sbResult.AppendLine(VerOnline());
+                sbResult.AppendLine(writeVersionOnline());
             
-            sbResult.AppendLine(" user_data: " + UserDataSize.ToString());
-                for (int i = 0; i < UserDataSize; i++)
+            writeField("user_data", UserDataSize.ToString());
+                for (int i = 0; i < user_data_array.Length; i++)
                 {
                     string propertyName = "user_data_" + i.ToString();
 
                     if (this.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic) != null)
                         sbResult.AppendLine(" user_data[" + i.ToString() + "]: " + this[propertyName]);
-                    else                    
-                        sbResult.AppendLine(user_data_array[i]);                    
+                    else
+                        sbResult.AppendLine(user_data_array[i]);
                 }
 
-            sbResult.AppendLine(" active_mods: " + ActiveMods.Capacity.ToString());
+            writeField("active_mods", ActiveMods.Capacity.ToString());
                 for (int i = 0; i < ActiveMods.Capacity; i++)
                 {
                     sbResult.AppendLine(" active_mods[" + i.ToString() + "]: " + ActiveMods[i].ToString());
                 }
 
-            sbResult.AppendLine(" customization: " + Customization.ToString());
+            writeField("customization", Customization.ToString());
 
-            sbResult.AppendLine(" cached_stats: " + CachedStats.Capacity.ToString());
+            writeField("cached_stats", CachedStats.Capacity.ToString());
                 for (int i = 0; i < CachedStats.Capacity; i++)
                 {
                     sbResult.AppendLine(" cached_stats[" + i.ToString() + "]: " + CachedStats[i].ToString());
                 }
 
-            sbResult.AppendLine(" cached_discovery: " + CachedDiscovery.Capacity.ToString());
+            writeField("cached_discovery", CachedDiscovery.Capacity.ToString());
                 for (int i = 0; i < CachedDiscovery.Capacity; i++)
                 {
                     sbResult.AppendLine(" cached_discovery[" + i.ToString() + "]: " + CachedDiscovery[i].ToString());
                 }
 
-            bool verCheck5 = (new sbyte[] { 5, 6 }).Any(x => x == Version);
-            if (verCheck5 || !verCheck4)            
-                sbResult.AppendLine(VerOnline());
+            if (verCheck5 || !verCheck4)
+                sbResult.AppendLine(writeVersionOnline());
 
-            sbResult.AppendLine(" profile_name: " + _ProfileName);
-            sbResult.AppendLine(" creation_time: " + CreationTime.ToString());
-            sbResult.AppendLine(" save_time: " + SaveTime.ToString());
+            writeField("profile_name", ProfileName.ToString());
+            writeField("creation_time", CreationTime.ToString());
+            writeField("save_time", SaveTime.ToString());
 
-            //Add lines with unsorted data
-            if (unsortedDataDictionary.Count > 0)
-            {
-                foreach( KeyValuePair<string, string> record  in unsortedDataDictionary)
-                {
-                    sbResult.AppendLine(" " + record.Key + ": " + record.Value);
-                }
-            }
+            writeUnsortedLines();
+
             //===
 
             sbResult.AppendLine("}");
+
+            writeUnsortedLines();
+
+            string rawLines = WriteUnidentifiedLines();
+            if (!string.IsNullOrEmpty(rawLines)) sbResult.AppendLine(rawLines);
+
             sbResult.AppendLine();
             sbResult.Append("}");
 
             return sbResult.ToString();
 
-            string VerOnline()
+            //=== Help methods
+
+            void writeUnsortedLines()
+            {
+                if (unsortedDataDict[unsortedOrder].Count > 0)
+                {
+                    foreach (string line in unsortedDataDict[unsortedOrder])
+                        sbResult.AppendLine(line);
+                }
+                unsortedOrder++;
+            }
+
+            string writeVersionOnline()
             {
                 StringBuilder sbVerOnline = new StringBuilder();
 
-                sbVerOnline.AppendLine(" version: " + Version.ToString());
-                sbVerOnline.AppendLine(" online_user_name: " + _OnlineUserName);
-                sbVerOnline.Append(" online_password: " + _OnlinePassword);
+                if (!IsRawPreserved("version")) sbVerOnline.AppendLine(" version: " + Version.ToString());
+                sbVerOnline.AppendLine(" online_user_name: " + OnlineUserName.ToString());
+                sbVerOnline.Append    (" online_password: " + OnlinePassword.ToString());
 
                 return sbVerOnline.ToString();
             }
         }
 
+        //=== Methods
+        
+        public int[] getPlayerLvl()
+        {
+            int currentLvl = 0;
+            SaveNumber threshold = 0;
+            int finalThreshold = Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
+
+            foreach (int lvlstep in Globals.PlayerLevelUps)
+            {
+                SaveNumber nextThreshold = threshold + lvlstep;
+
+                if (CachedExperiencePoints < nextThreshold)
+                    return new int[] { currentLvl, nextThreshold.ClampToInt32() };
+
+                threshold = nextThreshold;
+                currentLvl++;
+            }
+
+            // Keep in step with Economy.getPlayerLvl(): level N starts at the cumulative XP,
+            // so the level is the number of whole steps that fit in the remaining XP.
+            if (finalThreshold > 0 && threshold <= CachedExperiencePoints)
+            {
+                System.Numerics.BigInteger remaining = CachedExperiencePoints.Value - threshold.Value;
+                System.Numerics.BigInteger steps = remaining / finalThreshold;
+                System.Numerics.BigInteger room = int.MaxValue - currentLvl;
+
+                if (steps >= room)
+                    return new int[] { int.MaxValue, int.MaxValue };
+
+                currentLvl += (int)steps;
+                threshold += (SaveNumber)(steps * finalThreshold);
+
+                long nextThreshold = threshold.ClampToInt64() + finalThreshold;
+
+                return new int[]
+                {
+                    currentLvl,
+                    nextThreshold > int.MaxValue ? int.MaxValue : (int)nextThreshold
+                };
+            }
+
+            return new int[] { currentLvl, threshold.ClampToInt32() };
+        }
+
+        public string getPlayerLvlName(List<LevelNames> _playerLevelNames, int _playerlvl)
+        {
+            for (int i = _playerLevelNames.Count - 1; i >= 0; i--)
+                if (_playerLevelNames[i].LevelLimit <= _playerlvl)
+                {
+                    return _playerLevelNames[i].LevelName;
+                }
+            return "";
+        }
+
+        public string getProfileSummary(List<LevelNames> _playerLevelNames)
+        {
+            List<string> _newText = new List<string>();
+
+            int _playerlvl = getPlayerLvl()[0];
+
+            if (_playerlvl > 150)
+                _playerlvl = 150;
+
+            // 等级名称按当前 UI 语言显示；lang 里没有译文时保持英文原名
+            string _playerLvlName = FormMain.GetLocalizedPlayerLevelName(getPlayerLvlName(_playerLevelNames, _playerlvl));
+
+            long creationSeconds = CreationTime.ClampToInt64();
+            string truckingSince;
+            try { truckingSince = DateTimeOffset.FromUnixTimeSeconds(creationSeconds).DateTime.ToLocalTime().ToString(); }
+            catch (ArgumentOutOfRangeException) { truckingSince = "(timestamp out of range)"; }
+            _newText.Add("Trucking since: " + truckingSince);
+            _newText.Add(_playerLvlName + " (Level " + _playerlvl.ToString() + ")");
+            _newText.Add("Distance driven: " + CachedDistance + " km");
+            _newText.Add("Roads explored: " + (ud4_RoadsExplored * 100).ToString("0.00") + "%");
+            _newText.Add("Deliveries finished: " + ud5_DeliveriesFinished);
+            _newText.Add("Owned Garages: small: " + ud7_OwnedGaradesSmall + ", large: " + ud8_OwnedGaradesLarge);
+            _newText.Add("Owned Trucks: " + ud6_OwnedTrucks);
+            _newText.Add("Owned Trailers: " + ud16_OwnedTrailers);
+            _newText.Add("Total game time spent: " + ud9_GameTimeSpent / 1440 + " day(s) " + Math.Floor(((ud9_GameTimeSpent % 1440).ClampToDecimal() / 1440) * 24) + " hour(s)");
+            _newText.Add("Playing time: " + ud10_RealTimeSpent / 60 + " h " + ud10_RealTimeSpent % 60 + " min");
+
+            StringBuilder sbResult = new StringBuilder();
+
+            foreach (string _line in _newText)
+                sbResult.AppendLine(_line);
+
+            return sbResult.ToString();
+        }
+
+        //===
         public void WriteToStream(StreamWriter _streamWriter)
         {
-            _streamWriter.Write(GetTextFileFormat());
+            _streamWriter.Write(PrintOut());
         }
     }
 }

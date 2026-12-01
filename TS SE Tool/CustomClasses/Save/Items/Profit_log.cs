@@ -10,9 +10,9 @@ namespace TS_SE_Tool.Save.Items
     {
         internal List<string> stats_data { get; set; } = new List<string>();
 
-        internal int acc_distance_free { get; set; } = 0;
-        internal int acc_distance_on_job { get; set; } = 0;
-        internal int? history_age { get; set; } = null;
+        internal SaveNumber acc_distance_free { get; set; } = 0;
+        internal SaveNumber acc_distance_on_job { get; set; } = 0;
+        internal SaveNumber? history_age { get; set; } = null;
 
         internal Profit_log()
         { }
@@ -39,6 +39,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -46,7 +51,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stats_data":
                             {
-                                stats_data.Capacity = int.Parse(dataLine);
+                                stats_data.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -58,27 +63,35 @@ namespace TS_SE_Tool.Save.Items
 
                         case "acc_distance_free":
                             {
-                                acc_distance_free = int.Parse(dataLine);
+                                acc_distance_free = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "acc_distance_on_job":
                             {
-                                acc_distance_on_job = int.Parse(dataLine);
+                                acc_distance_on_job = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "history_age":
                             {
-                                history_age = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                history_age = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -101,6 +114,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" history_age: " + (history_age == null ? "nil" : history_age.ToString()));
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

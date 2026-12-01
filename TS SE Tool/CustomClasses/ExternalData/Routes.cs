@@ -16,6 +16,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     class Routes
@@ -147,9 +148,9 @@ namespace TS_SE_Tool
                             string[] shartestTTE = transitToEnd.OrderBy(x => x[4]).ToList().First();
 
                             return new string[] { _starting_city, _starting_company, _destination_city, _destination_company,
-                                                (int.Parse(shortestSTT[4]) + int.Parse(shartestTTE[4])).ToString(),
-                                                (int.Parse(shortestSTT[5]) + int.Parse(shartestTTE[5])).ToString(),
-                                                (int.Parse(shortestSTT[6]) + int.Parse(shartestTTE[6])).ToString()
+                                                (SaveNumber.Parse(shortestSTT[4]) + SaveNumber.Parse(shartestTTE[4])).ToString(),
+                                                (SaveNumber.Parse(shortestSTT[5]) + SaveNumber.Parse(shartestTTE[5])).ToString(),
+                                                (SaveNumber.Parse(shortestSTT[6]) + SaveNumber.Parse(shartestTTE[6])).ToString()
                                                 };
                         }
                         else

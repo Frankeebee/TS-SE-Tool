@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -16,7 +16,10 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Collections.Generic;
+using TS_SE_Tool.Utilities;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     public partial class FormMain
@@ -24,10 +27,19 @@ namespace TS_SE_Tool
         //Profile tab
         private void CreateProfilePanelControls()
         {
+            // In-game skill page order (game 1.62, see development-README section 5) is:
+            //   Long Distance, High Value Cargo, Fragile Cargo, Just-In-Time Delivery,
+            //   Ecodriving, then Hazardous Cargo (ADR) last.
+            // The tool keeps the ADR certificate at data slot 0 (SkillImgS[0] / labelProfileSkill0 /
+            // ADRbuttonArray), so every display row draws slot (row + 1) % 6:
+            // rows 0..4 = skill slots 1..5, the last row = ADR (slot 0).
+            // ETS2/ATS wording for slots 5 and 0 is resolved by ApplySkillTextMapping.
             int pSkillsNameHeight = 64, pSkillsNameWidth = 64, pSkillsNameOffset = 5, pSkillsNamelOffset = 12;
             
             for (int i = 0; i < 6; i++)
             {
+                int slot = (i + 1) % 6;   // row -> skill slot (see the note above)
+
                 Panel Ppanel = new Panel();
                 groupBoxProfileSkill.Controls.Add(Ppanel);
 
@@ -35,14 +47,14 @@ namespace TS_SE_Tool
                 Ppanel.Location = new Point(pSkillsNamelOffset, 17 + (pSkillsNameHeight + pSkillsNameOffset) * i);
                 Ppanel.BorderStyle = BorderStyle.None;
                 Ppanel.Size = new Size(pSkillsNameWidth, pSkillsNameHeight);
-                Ppanel.Name = "profileSkillsPanel" + i.ToString();
+                Ppanel.Name = "profileSkillsPanel" + slot.ToString();
 
-                Bitmap bgimg = new Bitmap(SkillImgS[i], pSkillsNameHeight, pSkillsNameWidth);
+                Bitmap bgimg = new Bitmap(SkillImgS[slot], pSkillsNameHeight, pSkillsNameWidth);
                 Ppanel.BackgroundImage = bgimg;
 
                 Label slabel = new Label();
                 groupBoxProfileSkill.Controls.Add(slabel);
-                slabel.Name = "labelProfileSkill" + i.ToString();
+                slabel.Name = "labelProfileSkill" + slot.ToString();
                 slabel.Location = new Point(pSkillsNamelOffset * 2 + pSkillsNameWidth, 17 + (pSkillsNameHeight + pSkillsNameOffset) * i);
                 slabel.AutoSize = true;
             }
@@ -56,7 +68,9 @@ namespace TS_SE_Tool
 
                 Ppanel.Parent = groupBoxProfileSkill;
 
-                Ppanel.Location = new Point(lOffset + (bADRWidth + pOffset) * i, 17 + 14);
+                // ADR (Hazardous Cargo) is the last row in game, so its class buttons move
+                // from row 0 down to the last row; the five skills take rows 0..4 below.
+                Ppanel.Location = new Point(lOffset + (bADRWidth + pOffset) * i, 17 + 14 + (pSkillsNameHeight + pSkillsNameOffset) * 5);
                 Ppanel.Appearance = Appearance.Button;
                 Ppanel.FlatStyle = FlatStyle.Flat;
                 Ppanel.Size = new Size(bADRWidth, bADRHeight);
@@ -87,7 +101,7 @@ namespace TS_SE_Tool
 
                     Ppanel.Parent = groupBoxProfileSkill;
 
-                    Ppanel.Location = new Point(lOffset + (bADRWidth + pOffset) * j, 17 + 14 + (pSkillsNameHeight + pSkillsNameOffset) * (i + 1));
+                    Ppanel.Location = new Point(lOffset + (bADRWidth + pOffset) * j, 17 + 14 + (pSkillsNameHeight + pSkillsNameOffset) * i);
                     Ppanel.Appearance = Appearance.Button;
                     Ppanel.FlatStyle = FlatStyle.Flat;
                     Ppanel.Size = new Size(bADRWidth, bADRHeight);
@@ -107,13 +121,99 @@ namespace TS_SE_Tool
                     SkillButtonArray[i, j] = Ppanel;
                 }
             }
+
+            FitProfileSkillGroupBox();
+        }
+
+        /// <summary>
+        /// The skill grid is laid out with absolute pixel coordinates, while the group box height
+        /// comes from the designer and is rescaled by AutoScaleMode.Font at runtime. The two drift
+        /// apart, which used to clip the last skill row. Size the box from the controls that were
+        /// actually created instead of trusting the designer number.
+        /// </summary>
+        private void FitProfileSkillGroupBox()
+        {
+            int bottom = 0;
+
+            foreach (Control control in groupBoxProfileSkill.Controls)
+            {
+                // labels are AutoSize and sit above their icon; only the real grid cells count
+                if (control is Panel || control is CheckBox)
+                {
+                    if (control.Bottom > bottom)
+                        bottom = control.Bottom;
+                }
+            }
+
+            if (bottom <= 0)
+                return;
+
+            // 12 px keeps the final row off the group box border
+            int needed = bottom + 12;
+
+            if (needed > groupBoxProfileSkill.Height)
+                groupBoxProfileSkill.Height = needed;
+
+            LayoutProfileTab();
+        }
+
+        /// <summary>
+        /// Keeps the profile columns inside the page viewport. The colour column ends with
+        /// "+ slot" and "Share colors", so its bottom must stay above the page edge; both
+        /// buttons are then visible without scrolling.
+        /// </summary>
+        private void LayoutProfileTab()
+        {
+            if (tabPageProfile == null || tabPageProfile.IsDisposed ||
+                groupBoxProfileUserColorsShort == null || groupBoxProfileUserColorsShort.IsDisposed)
+                return;
+
+            const int margin = 6;
+
+            int pageWidth = tabPageProfile.ClientSize.Width;
+            int pageHeight = tabPageProfile.ClientSize.Height;
+            int colorsWidth = groupBoxProfileUserColorsShort.Width;
+            int colorsHeight = Math.Max(140, pageHeight - margin * 2);
+
+            int colorsLeft = Math.Min(432,
+                Math.Max(margin + 200, pageWidth - margin - colorsWidth));
+
+            groupBoxProfileUserColorsShort.Location = new Point(colorsLeft, margin);
+            groupBoxProfileUserColorsShort.Height = colorsHeight;
+
+            if (groupBoxProfileSkill != null)
+            {
+                int skillWidth = colorsLeft - groupBoxProfileSkill.Left - margin;
+
+                if (skillWidth >= 200 && groupBoxProfileSkill.Width != skillWidth)
+                    groupBoxProfileSkill.Width = skillWidth;
+            }
+
+            // Two compact fixed rows keep both buttons fully visible even when the page is
+            // shorter than the designer size after font auto-scaling.
+            if (tableLayoutPanelUserColors != null && tableLayoutPanelUserColors.RowStyles.Count >= 3)
+            {
+                tableLayoutPanelUserColors.RowStyles[1].Height = 42F;
+                tableLayoutPanelUserColors.RowStyles[2].Height = 42F;
+            }
+        }
+
+        private void ProfilePage_SizeChanged(object sender, EventArgs e)
+        {
+            LayoutProfileTab();
         }
 
         private void FillFormProfileControls()
         {
+            // The grid may have been rescaled since it was built (AutoScaleMode.Font), so re-fit
+            // the skill box whenever the page is actually drawn.
+            FitProfileSkillGroupBox();
+
             FormUpdatePlayerLevel();
 
-            char[] ADR = Convert.ToString(SiiNunitData.Economy.adr, 2).PadLeft(6, '0').ToCharArray();
+            char[] ADR = Convert.ToString(SiiNunitData.Economy.adr.ClampToInt64(), 2).PadLeft(6, '0').ToCharArray();
+
+            Array.Reverse(ADR);
 
             for (int i = 0; i < ADR.Length; i++)
             {
@@ -137,6 +237,20 @@ namespace TS_SE_Tool
             UpdateUserColorsButtons();
         }
 
+        // 等级名称标签当前显示的英文名称（语言切换时用它重新取当前语言的译文）
+        private string playerLevelNameKey = "Newbie";
+
+        /// <summary>
+        /// 语言切换后按当前 UI 语言刷新等级名称标签；尚未加载存档时显示默认的最低等级名称。
+        /// </summary>
+        private void ApplyPlayerLevelNameText()
+        {
+            if (labelPlayerLevelName == null)
+                return;
+
+            labelPlayerLevelName.Text = GetLocalizedPlayerLevelName(playerLevelNameKey);
+        }
+
         private void FormUpdatePlayerLevel()
         {
             if (SiiNunitData == null)
@@ -145,10 +259,17 @@ namespace TS_SE_Tool
             int[] playerLvlPlus = SiiNunitData.Economy.getPlayerLvl();
             int playerlvl = playerLvlPlus[0];
 
+            // In-game max level is 150; saves with (hacked) XP beyond that are shown as 150
+            // and their extrapolated next-level requirement is not displayed.
+            if (playerlvl > 150)
+                playerlvl = 150;
+
             for (int i = PlayerLevelNames.Count - 1; i >= 0; i--)
                 if (PlayerLevelNames[i].LevelLimit <= playerlvl)
                 {
-                    labelPlayerLevelName.Text = PlayerLevelNames[i].LevelName;
+                    // 名称按当前 UI 语言显示，lang 里没有译文时仍是英文原名
+                    playerLevelNameKey = PlayerLevelNames[i].LevelName;
+                    labelPlayerLevelName.Text = GetLocalizedPlayerLevelName(playerLevelNameKey);
                     panelPlayerLevel.BackColor = PlayerLevelNames[i].NameColor;
                     break;
                 }
@@ -156,13 +277,16 @@ namespace TS_SE_Tool
             labelPlayerLevelNumber.Text = playerlvl.ToString();
 
             labelPlayerExperience.Text = SiiNunitData.Economy.experience_points.ToString();
-            labelPlayerExperienceNxtLvlThreshhold.Text = playerLvlPlus[1].ToString();
+
+            // Above the cap there is no next level to show (level 150 itself still has one, matching
+            // Economy.setPlayerExp, which keeps writing XP at exactly 150).
+            labelPlayerExperienceNxtLvlThreshhold.Text = playerLvlPlus[0] > 150 ? "—" : playerLvlPlus[1].ToString();
         }
 
         private void CreateUserColorsButtons()
         {
             int padding = 3, width = 24, height = 24, spacing = 4;
-            int usableSpace = groupBoxProfileUserColors.Bounds.Width;
+            int usableSpace = groupBoxProfileUserColorsShort.Bounds.Width;
                         
             if (MainSaveFileInfoData.Version >= 49)
             {
@@ -192,7 +316,7 @@ namespace TS_SE_Tool
                     }
                 }
 
-                tableLayoutPanelUserColors.RowStyles[1].Height = 50;
+                tableLayoutPanelUserColors.RowStyles[1].Height = 42;
 
                 if (ucc >= 40)
                     buttonAddUserColor.Enabled = false;
@@ -268,8 +392,6 @@ namespace TS_SE_Tool
             {
                 int padding = 3, width = 24, height = 24, spacing = 4;
 
-                panelProfileUserColors.VerticalScroll.Maximum = (height + spacing) * SiiNunitData.Economy.user_colors.Count / 4;
-
                 for (int i = 0; i < SiiNunitData.Economy.user_colors.Count; i++)
                 {
                     Button btn = null;
@@ -279,18 +401,7 @@ namespace TS_SE_Tool
                     {
                         btn = panelProfileUserColors.Controls[btnname] as Button;
 
-                        btn.Enabled = true;
-
-                        if (SiiNunitData.Economy.user_colors[i].color.A == 0)
-                        {
-                            btn.Text = "X";
-                            btn.BackColor = Color.FromName("Control");
-                        }
-                        else
-                        {
-                            btn.Text = "";
-                            btn.BackColor = SiiNunitData.Economy.user_colors[i].color;
-                        }
+                        applyButtonVisuals(btn, i);
                     }
                     else
                     {
@@ -312,23 +423,29 @@ namespace TS_SE_Tool
 
                             panelProfileUserColors.Controls.Add(btn);
 
-                            btn.Enabled = true;
+                            applyButtonVisuals(btn, i);
 
-                            if (SiiNunitData.Economy.user_colors[i].color.A == 0)
-                            {
-                                btn.Text = "X";
-                                btn.BackColor = Color.FromName("Control");
-                            }
-                            else
-                            {
-                                btn.Text = "";
-                                btn.BackColor = SiiNunitData.Economy.user_colors[i].color;
-                            }
                             i++;
                         }
+
                         i--;
                     }
-                }                
+                }
+
+                //Scroll panel to the top to properly add buttons
+                panelProfileUserColors.AutoScrollPosition = new Point(0, 0);
+
+                panelProfileUserColors.VerticalScroll.Maximum = (height + spacing) * SiiNunitData.Economy.user_colors.Count / 4;
+
+                //Return to top position
+                int location = panelProfileUserColors.VerticalScroll.Maximum - panelProfileUserColors.Height;
+
+                if (location > 0)
+                {
+                    panelProfileUserColors.AutoScrollPosition = new Point(0, location);
+                    panelProfileUserColors.VerticalScroll.Value = location;
+                }
+                //
             }
             else
             {
@@ -358,18 +475,24 @@ namespace TS_SE_Tool
 
                     if (btn != null)
                     {
-                        btn.Enabled = true;
-                        if (SiiNunitData.Economy.user_colors[i].color.A == 0)
-                        {
-                            btn.Text = "X";
-                            btn.BackColor = Color.FromName("Control");
-                        }
-                        else
-                        {
-                            btn.Text = "";
-                            btn.BackColor = SiiNunitData.Economy.user_colors[i].color;
-                        }
+                        applyButtonVisuals(btn, i);
                     }
+                }
+            }
+
+            void applyButtonVisuals(Button _btn, int _idx)
+            {
+                _btn.Enabled = true;
+
+                if (SiiNunitData.Economy.user_colors[_idx].color.A == 0)
+                {
+                    _btn.Text = "X";
+                    _btn.BackColor = Color.FromKnownColor(KnownColor.Control);
+                }
+                else
+                {
+                    _btn.Text = "";
+                    _btn.BackColor = SiiNunitData.Economy.user_colors[_idx].color;
                 }
             }
         }
@@ -414,7 +537,7 @@ namespace TS_SE_Tool
 
             if (frm.ShowDialog() == DialogResult.OK)
             {
-                int index = int.Parse(obj.Name.Substring(8));
+                int index = SaveNumber.Parse(obj.Name.Substring(8)).ClampToInt32();
 
                 SiiNunitData.Economy.user_colors[index].color = frm.PrimaryColor;
 
@@ -426,12 +549,16 @@ namespace TS_SE_Tool
                 else
                 {
                     obj.Text = "X";
-                    obj.BackColor = Color.FromName("Control");
+                    obj.BackColor = Color.FromKnownColor(KnownColor.Control);
                 }
             }
 
             if (MainSaveFileInfoData.Version >= 49)
+            {
                 RemoveUserColorUnused4slot();
+                RemoveUserColorUnused4slotUI();
+                UpdateUserColorsButtons();
+            }
         }
 
         private void buttonAddUserColor_Click(object sender, EventArgs e)
@@ -493,18 +620,7 @@ namespace TS_SE_Tool
                         for (int i = 4; i > 0; i--)
                         {
                             int btnNumber = counter + i;
-
-                            Control[] tempArray = panelProfileUserColors.Controls.Find("buttonUC" + btnNumber.ToString(), false);
-
-                            if (tempArray.Length > 0)
-                            {
-                                panelProfileUserColors.Controls.Remove(tempArray[0]);
-                                SiiNunitData.Economy.user_colors.RemoveAt(btnNumber);
-                            }
-                            else
-                            {
-                                break;
-                            }
+                            SiiNunitData.Economy.user_colors.RemoveAt(btnNumber);
                         }
                     }
                     else
@@ -512,42 +628,43 @@ namespace TS_SE_Tool
                         break;
                     }
                 }
-
-                if (SiiNunitData.Economy.user_colors.Count / 4 >= 40)
-                    buttonAddUserColor.Enabled = false;
-                else
-                    buttonAddUserColor.Enabled = true;
-
             }
             catch
             { }
+        }
 
-            //Scroll panel to the top to properly add buttons
-            panelProfileUserColors.AutoScrollPosition = new Point(0, 0);
+        internal void RemoveUserColorUnused4slotUI()
+        {
+            List<string> btnList = new List<string>();
 
-            UpdateUserColorsButtons();
-
-            //Return to top position
-            int location = panelProfileUserColors.VerticalScroll.Maximum - panelProfileUserColors.Height;
-
-            if (location > 0)
+            foreach (Control ctrl in panelProfileUserColors.Controls)
             {
-                panelProfileUserColors.AutoScrollPosition = new Point(0, location);
-                panelProfileUserColors.VerticalScroll.Value = location;
+                btnList.Add(ctrl.Name.Substring(8, ctrl.Name.Length - 8));
             }
+
+            foreach (string btnNumber in btnList)
+            {
+                if (SaveNumber.Parse(btnNumber).ClampToInt32() >= SiiNunitData.Economy.user_colors.Count)
+                    panelProfileUserColors.Controls.Remove(panelProfileUserColors.Controls.Find("buttonUC" + btnNumber.ToString(), false)[0]);
+            }
+
+            if (SiiNunitData.Economy.user_colors.Count / 4 >= 40)
+                buttonAddUserColor.Enabled = false;
+            else
+                buttonAddUserColor.Enabled = true;
         }
 
         //Profile buttons
         private void buttonPlayerLvlPlus01_Click(object sender, EventArgs e)
         {
-            SiiNunitData.Economy.setPlayerExp(int.Parse(labelPlayerLevelNumber.Text) + 1);
+            SiiNunitData.Economy.setPlayerExp(SaveNumber.Parse(labelPlayerLevelNumber.Text).ClampToInt32() + 1);
 
             FormUpdatePlayerLevel();
         }
 
         private void buttonPlayerLvlPlus10_Click(object sender, EventArgs e)
         {
-            SiiNunitData.Economy.setPlayerExp(int.Parse(labelPlayerLevelNumber.Text) + 10);
+            SiiNunitData.Economy.setPlayerExp(SaveNumber.Parse(labelPlayerLevelNumber.Text).ClampToInt32() + 10);
 
             FormUpdatePlayerLevel();
         }
@@ -561,14 +678,14 @@ namespace TS_SE_Tool
 
         private void buttonPlayerLvlMinus01_Click(object sender, EventArgs e)
         {
-            SiiNunitData.Economy.setPlayerExp(int.Parse(labelPlayerLevelNumber.Text) - 1);
+            SiiNunitData.Economy.setPlayerExp(SaveNumber.Parse(labelPlayerLevelNumber.Text).ClampToInt32() - 1);
 
             FormUpdatePlayerLevel();
         }
 
         private void buttonPlayerLvlMinus10_Click(object sender, EventArgs e)
         {
-            SiiNunitData.Economy.setPlayerExp(int.Parse(labelPlayerLevelNumber.Text) - 10);
+            SiiNunitData.Economy.setPlayerExp(SaveNumber.Parse(labelPlayerLevelNumber.Text).ClampToInt32() - 10);
 
             FormUpdatePlayerLevel();
         }
@@ -586,8 +703,8 @@ namespace TS_SE_Tool
         {
             CheckBox thisbutton = sender as CheckBox;
 
-            int skillIndex = int.Parse(thisbutton.Name.Substring(11, 1));
-            byte buttonIndex = byte.Parse(thisbutton.Name.Substring(12, 1));
+            int skillIndex = SaveNumber.Parse(thisbutton.Name.Substring(11, 1)).ClampToInt32();
+            byte buttonIndex = SaveNumber.Parse(thisbutton.Name.Substring(12, 1)).ClampToByte();
 
             if (thisbutton.Checked)
             {
@@ -619,8 +736,8 @@ namespace TS_SE_Tool
         {
             CheckBox thisbutton = sender as CheckBox;
 
-            int skillIndex = int.Parse(thisbutton.Name.Substring(11, 1));
-            byte buttonIndex = byte.Parse(thisbutton.Name.Substring(12, 1));
+            int skillIndex = SaveNumber.Parse(thisbutton.Name.Substring(11, 1)).ClampToInt32();
+            byte buttonIndex = SaveNumber.Parse(thisbutton.Name.Substring(12, 1)).ClampToByte();
 
             for (int j = 0; j <= buttonIndex; j++)
             {
@@ -640,9 +757,9 @@ namespace TS_SE_Tool
             CheckBox thisbutton = sender as CheckBox;
 
 
-            int i = int.Parse(thisbutton.Name.Substring(11, 1));
+            int i = SaveNumber.Parse(thisbutton.Name.Substring(11, 1)).ClampToInt32();
 
-            for (int j = 0; j <= int.Parse(thisbutton.Name.Substring(12, 1)); j++)
+            for (int j = 0; j <= SaveNumber.Parse(thisbutton.Name.Substring(12, 1)).ClampToInt32(); j++)
             {
                 if (!SkillButtonArray[i, j].Checked)
                 {
@@ -650,7 +767,7 @@ namespace TS_SE_Tool
                 }
             }
 
-            for (int j = int.Parse(thisbutton.Name.Substring(12, 1)); j < 6; j++)
+            for (int j = SaveNumber.Parse(thisbutton.Name.Substring(12, 1)).ClampToInt32(); j < 6; j++)
             {
                 if (SkillButtonArray[i, j].Checked)
                 {
@@ -664,32 +781,29 @@ namespace TS_SE_Tool
         {
             CheckBox thisbutton = sender as CheckBox;
 
-            byte adrIndex = byte.Parse(thisbutton.Name.Substring(9, 1));
-            char[] ADR = Convert.ToString(SiiNunitData.Economy._playerSkills[0], 2).PadLeft(6, '0').ToCharArray();
-
-            if (thisbutton.Checked)
+            if (TextUtilities.ExtractFirstNumber(thisbutton.Name, out int number))
             {
-                ADR[adrIndex] = '1';
+                char[] ADR = Convert.ToString(SiiNunitData.Economy._playerSkills[0].ClampToInt64(), 2).PadLeft(6, '0').ToCharArray();
 
+                Array.Reverse(ADR);
+
+                if (thisbutton.Checked)
+                    ADR[number] = '1';
+                else
+                    ADR[number] = '0';
+
+                Array.Reverse(ADR);
                 SiiNunitData.Economy._playerSkills[0] = Convert.ToByte(new string(ADR), 2);
-            }
-            else
-            {
-                ADR[adrIndex] = '0';
 
-                string temp = new string(ADR);
-
-                SiiNunitData.Economy._playerSkills[0] = Convert.ToByte(temp.PadLeft(6, '0'), 2);
-            }
-
-            thisbutton.BackgroundImage = SkillImgSBG[1];
+                thisbutton.BackgroundImage = SkillImgSBG[1];
+            }            
         }
 
         private void ADRbutton_CheckedChanged(object sender, EventArgs e)
         {
             CheckBox thisbutton = sender as CheckBox;
 
-            byte adrIndex = byte.Parse(thisbutton.Name.Substring(9, 1));
+            byte adrIndex = SaveNumber.Parse(thisbutton.Name.Substring(9, 1)).ClampToByte();
 
             if (thisbutton.Checked)
             {
@@ -714,7 +828,7 @@ namespace TS_SE_Tool
         {
             CheckBox thisbutton = sender as CheckBox;
 
-            byte adrIndex = byte.Parse(thisbutton.Name.Substring(9, 1));
+            byte adrIndex = SaveNumber.Parse(thisbutton.Name.Substring(9, 1)).ClampToByte();
 
             if (thisbutton.Checked)
             {
@@ -742,3 +856,4 @@ namespace TS_SE_Tool
         //end Profile tab
     }
 }
+

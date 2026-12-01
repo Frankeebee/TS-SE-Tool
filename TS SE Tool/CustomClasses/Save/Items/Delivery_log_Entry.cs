@@ -36,6 +36,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -43,7 +48,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "params":
                             {
-                                Params.Capacity = int.Parse(dataLine);
+                                Params.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -52,12 +57,20 @@ namespace TS_SE_Tool.Save.Items
                                 Params.Add(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -71,9 +84,12 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine("delivery_log_entry : " + _nameless + " {");
 
             returnSB.AppendLine(" params: " + Params.Count);
-            for (int i = 0; i < Params.Count; i++)            
-                returnSB.AppendLine(" params[" + i + "]: " + Params[i]); 
+            for (int i = 0; i < Params.Count; i++)
+                returnSB.AppendLine(" params[" + i + "]: " + Params[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

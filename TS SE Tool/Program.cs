@@ -85,10 +85,10 @@ namespace TS_SE_Tool
                 Application.Exit();
         }
 
-        // Handle the UI exceptions by showing a dialog box, and asking the user whether
-        // or not they wish to abort execution.
-        // NOTE: This exception cannot be kept from terminating the application - it can only 
-        // log the event, and inform the user about it. 
+        // Handle exceptions raised on threads other than the UI thread (AppDomain level). Unlike
+        // the UI handler above, this one cannot stop the application from terminating - by the
+        // time it runs the process is already going down, so it can only log the event and
+        // inform the user about it. 
         private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             try

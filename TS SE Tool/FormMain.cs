@@ -31,6 +31,7 @@ using System.Deployment.Application;
 using System.Threading;
 
 using TS_SE_Tool.Utilities;
+using JR.Utils.GUI.Forms;
 
 namespace TS_SE_Tool
 {
@@ -38,91 +39,90 @@ namespace TS_SE_Tool
     {
         #region  Accesslevels
 
-        internal int[] SupportedSavefileVersionETS2; //Program
-        internal string SupportedGameVersionETS2;//Program
-        //internal int SupportedSavefileVersionATS;
-        internal string SupportedGameVersionATS;//Program
+        internal int[] SupportedSavefileVersionETS2;
+        internal string SupportedGameVersionETS2;
+        internal int[] SupportedSavefileVersionATS;
+        internal string SupportedGameVersionATS;
 
-        private int JobsAmountAdded;//process result
+        private int JobsAmountAdded;
 
-        private int[] UrgencyArray;//Program
+        private int[] UrgencyArray;
 
-        public bool FileDecoded;  //+
+        public bool FileDecoded;
 
-        internal string GameType;//Program
-        private string SavefilePath; //+
+        internal string GameType;
 
-        private string LoopStartCity;//Program
-        private string LoopStartCompany;//Program
-        private string unCertainRouteLength;//Program
+        private string LoopStartCity;
+        private string LoopStartCompany;
+        private string unCertainRouteLength;
 
-        private bool InfoDepContinue;//Program
+        private bool InfoDepContinue;
 
-        private string ProfileETS2;//Program
-        private string ProfileATS;//Program
+        private string ProfileETS2;
+        private string ProfileATS;
 
         //Raw data in memory
-        private string[] tempProfileFileInMemory; //Program
-        private string[] tempInfoFileInMemory;//Program
-        private string[] tempSavefileInMemory; //+
+        private string[] tempProfileFileInMemory;
+        private string[] tempInfoFileInMemory;
+        private string[] tempSavefileInMemory;
         //
-        private Dictionary<string, List<JobAdded>> AddedJobsDictionary;//Program
+        private Dictionary<string, List<JobAdded>> AddedJobsDictionary;
         private List<JobAdded> AddedJobsList;
-        private JobAdded FreightMarketJob;//Program
+        private JobAdded FreightMarketJob;
 
-        public List<LevelNames> PlayerLevelNames;//Program
+        public List<LevelNames> PlayerLevelNames;
 
-        private List<City> CitiesList;//+
-        private List<string> CitiesListDB;//Program
-        private List<string> CitiesListDiff;//Program
+        private List<City> CitiesList;
+        private List<string> CitiesListDB;
 
-        private List<Cargo> CargoesList; //+
-        private List<Cargo> CargoesListDB;//Program
-        private List<Cargo> CargoesListDiff;//Program
+        private List<Cargo> CargoesList;
+        private List<Cargo> CargoesListDB;
 
-        private Dictionary<string, List<string>> TrailerDefinitionVariants;//Program
-        private List<string> TrailerVariants;//Program
+        private Dictionary<string, List<string>> TrailerDefinitionVariants;
+        private List<string> TrailerVariants;
+
+        private Dictionary<string, List<string>> TrailerDefinitionVariantsDB;
+        private List<string> TrailerDefinitionListDB;
+        private List<string> TrailerVariantsListDB;
 
         private List<string> HeavyCargoList;
 
-        private List<string> CompaniesList; //+
-        private List<string> CompaniesListDB;//Program
-        private List<string> CompaniesListDiff;//Program
+        private List<string> CompaniesList;
+        private List<string> CompaniesListDB;
 
-        private List<string> CountriesList;//Program
+        private List<string> CountriesList;
 
-        private List<string> DBDependencies;//Program DB
+        private List<string> DBDependencies;
 
-        public List<Garages> GaragesList; //+
-        public List<string> extraVehicles;//process result
-        public List<string> extraDrivers;//process result
+        public List<Garages> GaragesList;
+        public List<string> extraVehicles;
+        public List<string> extraDrivers;
 
-        private List<VisitedCity> VisitedCities; //+
+        private List<VisitedCity> VisitedCities;
 
-        private List<CompanyTruck> CompanyTruckList;//Program
-        private List<CompanyTruck> CompanyTruckListDB;//Program
-        private List<CompanyTruck> CompanyTruckListDiff;//Program
+        private List<CompanyTruck> CompanyTruckList;
+        private List<CompanyTruck> CompanyTruckListDB;
 
-        private List<ExtCompany> ExternalCompanies;//Program cache
-        private List<ExtCargo> ExtCargoList;//Program cache
-        private SqlCeConnection DBconnection;//Program
+        private List<ExtCompany> ExternalCompanies;
+        private List<ExtCargo> ExtCargoList;
+        private SqlCeConnection DBconnection;
 
-        private DateTime LastModifiedTimestamp; //+
+        private DateTime LastModifiedTimestamp;
 
-        internal static Save.Items.SiiNunit SiiNunitData;
+        internal Save.Items.SiiNunit SiiNunitData;
 
-        public SaveFileProfileData MainSaveFileProfileData;
+        internal SaveFileProfileData MainSaveFileProfileData;
         internal SaveFileInfoData MainSaveFileInfoData;
 
         //
-        internal ProgSettings ProgSettingsV;//Program
+        internal ProgSettings ProgSettingsV;
 
-        private Random RandomValue;//Program
+        private Random RandomValue;
 
-        private CountryDictionary CountryDictionary;//Program
+        private CountryDictionary CountryDictionary;
         private Dictionary<string,Country> CountriesDataList;
 
-        private Routes RouteList;//Program DB
+        private Routes RouteList;
 
         public PlainTXTResourceManager ResourceManagerMain;
 
@@ -130,40 +130,39 @@ namespace TS_SE_Tool
         public Dictionary<string, string> CompaniesLngDict, CargoLngDict, TruckBrandsLngDict, CountriesLngDict, UrgencyLngDict, DriverNames;
 
         public static Dictionary<string, string> CitiesLngDict;//, CustomStringsDict;
-        public Dictionary<string, UserCompanyTruckData> UserTruckDictionary; //+
+        public Dictionary<string, UserCompanyTruckData> UserTruckDictionary;
 
-        public Dictionary<string, UserCompanyDriverData> UserDriverDictionary; //+
-        private Dictionary<string, UserCompanyTrailerData> UserTrailerDictionary; //+
-        private Dictionary<string, Save.Items.Trailer_Def> UserTrailerDefDictionary; //+
+        public Dictionary<string, UserCompanyDriverData> UserDriverDictionary;
+        private Dictionary<string, UserCompanyTrailerData> UserTrailerDictionary;
+        private Dictionary<string, Save.Items.Trailer_Def> UserTrailerDefDictionary;
 
-        private List<string> namelessList;//Program
-        private string namelessLast;//Program
+        //private List<string> namelessList;
+        private string namelessLast;
 
-        private Dictionary<string, List<string>> GPSbehind, GPSahead, GPSAvoid, GPSbehindOnline, GPSaheadOnline; //+
+        private Dictionary<string, List<string>> GPSbehind, GPSahead, GPSAvoid, GPSbehindOnline, GPSaheadOnline;
 
-        internal Dictionary<string, double> DistanceMultipliers; //Program
-        internal Dictionary<string, double> WeightMultipliers; //Program
+        internal Dictionary<string, double> DistanceMultipliers;
+        internal Dictionary<string, double> WeightMultipliers;
 
-        private DataTable DistancesTable; //Program
+        //internal static Bitmap ProgressBarGradient;
 
-        private Bitmap ProgressBarGradient; //Program
-        private Image RepairImg, RefuelImg, CustomizeImg, PlayerCompanyLogo; //Program
+        private Image RepairImg, RefuelImg, CustomizeImg;
 
-        private Image[] ADRImgS, ADRImgSGrey, SkillImgSBG, SkillImgS, GaragesImg, GaragesHQImg, CitiesImg, UrgencyImg, CargoTypeImg, CargoType2Img, 
-            TruckPartsImg, TrailerPartsImg, GameIconeImg; //Program
+        internal Image[] MainIcons, ADRImgS, ADRImgSGrey, SkillImgSBG, SkillImgS, GaragesImg, GaragesHQImg, CitiesImg, UrgencyImg, CargoTypeImg, CargoType2Img, 
+            TruckPartsImg, TrailerPartsImg, VehicleIntegrityPBImg, GameIconeImg, AccessoriesImg;
 
         internal Dictionary<string, Image> ProgUIImgsDict;
 
-        private ImageList TabpagesImages; //Program
+        private ImageList TabpagesImages;
 
-        private CheckBox[,] SkillButtonArray; //Program
-        private CheckBox[] ADRbuttonArray; //Program
+        private CheckBox[,] SkillButtonArray;
+        private CheckBox[] ADRbuttonArray;
 
-        internal double DistanceMultiplier = 1; //Program
-        const double km_to_mile = 0.621371; //Program
+        internal double DistanceMultiplier = 1;
+        const double km_to_mile = 0.621371;
 
-        internal double WeightMultiplier = 1; //Program
-        const double kg_to_lb = 2.20462262185; //Program
+        internal double WeightMultiplier = 1;
+        const double kg_to_lb = 2.20462262185;
 
         public Dictionary<string, List<string>> CurrencyDictFormat;
         public Dictionary<string, double> CurrencyDictConversion;
@@ -176,6 +175,10 @@ namespace TS_SE_Tool
 
         internal Dictionary<string, Dictionary<UInt16, SCS.SCSFontLetter>> GlobalFontMap;
         internal Dictionary<string, byte> LicensePlateWidth;
+
+        internal bool TssetFoldersExist = false;
+        internal bool ForseExit = false;
+
         #endregion
 
         public FormMain()
@@ -183,19 +186,19 @@ namespace TS_SE_Tool
             IO_Utilities.LogWriter("Initializing form...");
             InitializeComponent();
             IO_Utilities.LogWriter("Form initialized.");
-            //Non program task
-            IO_Utilities.LogWriter("Caching game data...");
-            CacheGameData();
-            IO_Utilities.LogWriter("Caching finished.");
 
-            //Program
+            SteamSelectedTimer.Tick += SteamSelectedTimer_Tick;
+            SteamSelectedTimer.Interval = 800;
+
             UpdateStatusBarMessage.OnNewStatusMessage += UpdateStatusBarMessage_OnNewStatusMessage;
+            UpdateStatusBarMessage.OnNewMessageBox += ShowMessageBox_OnNewMessageBox;
             this.Icon = Properties.Resources.MainIco;
             this.Text += " [ " + AssemblyData.AssemblyVersion + " ]";
 
             SetDefaultValues(true);
             IO_Utilities.LogWriter("Loading config...");
             ProgSettingsV.LoadConfigFromFile();
+            CheckTssetFoldersExist();
             ApplySettings();
             IO_Utilities.LogWriter("Config loaded.");
 
@@ -208,7 +211,9 @@ namespace TS_SE_Tool
             //Create page controls
             IO_Utilities.LogWriter("Creating form elements...");
             CreateProfilePanelControls();
-            CreateProgressBarBitmap();
+            tabPageProfile.SizeChanged += ProfilePage_SizeChanged;
+            CreateCompanyPanelControls();
+            Graphics_TSSET.CreateProgressBarBitmap();
             CreateTruckPanelControls();
             CreateTrailerPanelControls();
             IO_Utilities.LogWriter("Done.");
@@ -225,6 +230,11 @@ namespace TS_SE_Tool
             GetTranslationFiles();
             ChangeLanguage();
             IO_Utilities.LogWriter("Done.");
+
+            //Non program task
+            IO_Utilities.LogWriter("Caching game data...");
+            CacheGameData();
+            IO_Utilities.LogWriter("Caching finished.");
         }
 
         private void FormMain_Shown(object sender, EventArgs e)
@@ -232,31 +242,38 @@ namespace TS_SE_Tool
             IO_Utilities.LogWriter("Opening form...");
             try
             {
-                if (Properties.Settings.Default.ShowSplashOnStartup || Properties.Settings.Default.CheckUpdatesOnStartup)
-                {
-                    FormSplash WindowSplash = new FormSplash();
-                    WindowSplash.ShowDialog();
-                }
                 IO_Utilities.LogWriter("Done.");
+
+                if (Properties.Settings.Default.ShowSplashOnStartup || Properties.Settings.Default.CheckUpdatesOnStartup)
+                    OpenSplashScreen();                
             }
             catch
             {
                 IO_Utilities.LogWriter("Done. Settings error.");
-                FormSplash WindowSplash = new FormSplash();
-                WindowSplash.ShowDialog();
+
+                OpenSplashScreen();
             }
 
             DetectGame();
+
+            void OpenSplashScreen()
+            {
+                FormSplash WindowSplash = new FormSplash();
+                WindowSplash.ShowDialog();
+            }
         }
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
             DialogResult exitDR;
 
+            if (this.ForseExit)            
+                return;
+
             if (AddedJobsDictionary != null && AddedJobsDictionary.Count > 0)
-                exitDR = MessageBox.Show("You have unsaved changes. Do you really want to close down application?", "Close Application without saving changes", MessageBoxButtons.YesNo);
+                exitDR = FlexibleMessageBox.Show(this, "You have unsaved changes."+ Environment.NewLine + "Do you really want to close down application?", "Close Application without saving changes", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2);
             else
-                exitDR = MessageBox.Show("Do you really want to close down application?", "Close Application", MessageBoxButtons.YesNo);
+                exitDR = FlexibleMessageBox.Show(this, "Do you really want to close down application?", "Close Application", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
 
             if (exitDR == DialogResult.Yes)
             {
@@ -289,19 +306,21 @@ namespace TS_SE_Tool
     public class Globals
     {
         //-----
-        public static string[] ProfilesPaths;
-        public static List<string> ProfilesHex;
+        public static string[] ProfilesPaths = new string[0];
+        public static List<string> ProfilesHex = new List<string>();
         //
-        public static string SelectedProfile;
-        public static string SelectedProfilePath;
+        public static string SelectedProfile = "";
+        public static string SelectedProfilePath = "";
+        public static string SelectedProfileName = "";
         //----
         public static string[] SavesHex = new string[0];
         //
-        public static string SelectedSave;
-        public static string SelectedSavePath;
+        public static string SelectedSave = "";
+        public static string SelectedSavePath = "";
+        public static string SelectedSaveName = "";
         //----
-        public static int[] PlayerLevelUps;
-        public static string CurrencyName;
+        public static int[] PlayerLevelUps = new int[0];
+        public static string CurrencyName = "";
     }
 
 }

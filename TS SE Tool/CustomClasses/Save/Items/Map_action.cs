@@ -10,7 +10,7 @@ namespace TS_SE_Tool.Save.Items
 {
     class Map_action : SiiNBlockCore
     {
-        internal List<UInt64> id_params { get; set; } = new List<UInt64>();
+        internal List<SaveNumber> id_params { get; set; } = new List<SaveNumber>();
 
         internal SCS_String name { get; set; } = "";
 
@@ -21,9 +21,9 @@ namespace TS_SE_Tool.Save.Items
 
         internal List<string> str_params { get; set; } = new List<string>();
 
-        internal int target_tags { get; set; } = 0;
+        internal SaveNumber target_tags { get; set; } = 0;
 
-        internal int target_range { get; set; } = 0;
+        internal SaveNumber target_range { get; set; } = 0;
 
         internal string type { get; set; } = "";
 
@@ -52,6 +52,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -59,13 +64,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "id_params":
                             {
-                                id_params.Capacity = int.Parse(dataLine);
+                                id_params.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("id_params["):
                             {
-                                id_params.Add(UInt64.Parse(dataLine));
+                                id_params.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
@@ -83,7 +88,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "num_params":
                             {
-                                num_params.Capacity = int.Parse(dataLine);
+                                num_params.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -95,7 +100,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "str_params":
                             {
-                                str_params.Capacity = int.Parse(dataLine);
+                                str_params.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -107,13 +112,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "target_tags":
                             {
-                                target_tags = int.Parse(dataLine);
+                                target_tags = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "target_range":
                             {
-                                target_range = int.Parse(dataLine);
+                                target_range = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -122,12 +127,20 @@ namespace TS_SE_Tool.Save.Items
                                 type = dataLine;
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -165,6 +178,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" type: " + type);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

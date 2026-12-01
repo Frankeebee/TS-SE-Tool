@@ -19,15 +19,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     class VisitedCity
     {
         public string Name { get; set; }
-        public int VisitCount { get; set; }
+        public SaveNumber VisitCount { get; set; }
         public bool Visited { get; set; } = false;
 
-        public VisitedCity(string _name, int _count, bool _visited)
+        public VisitedCity(string _name, SaveNumber _count, bool _visited)
         {
             Name = _name;
             VisitCount = _count;

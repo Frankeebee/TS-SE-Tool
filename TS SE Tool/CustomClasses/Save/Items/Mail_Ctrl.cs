@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using TS_SE_Tool.Save.DataFormat;
 
 namespace TS_SE_Tool.Save.Items
 {
@@ -10,13 +11,13 @@ namespace TS_SE_Tool.Save.Items
     {
         internal List<string> inbox { get; set; } = new List<string>();
 
-        internal int last_id { get; set; } = 0;
+        internal SaveNumber last_id { get; set; } = 0;
 
-        internal int unread_count { get; set; } = 0;
+        internal SaveNumber unread_count { get; set; } = 0;
 
-        internal int pending_mails { get; set; } = 0;
+        internal List<string> pending_mails { get; set; } = new List<string>();
 
-        internal int pmail_timers { get; set; } = 0;
+        internal List<SCS_Float> pmail_timers { get; set; } = new List<SCS_Float>();
 
         internal Mail_Ctrl()
         { }
@@ -43,6 +44,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -50,7 +56,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "inbox":
                             {
-                                inbox.Capacity = int.Parse(dataLine);
+                                inbox.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -62,33 +68,52 @@ namespace TS_SE_Tool.Save.Items
 
                         case "last_id":
                             {
-                                last_id = int.Parse(dataLine);
+                                last_id = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "unread_count":
                             {
-                                unread_count = int.Parse(dataLine);
+                                unread_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "pending_mails":
                             {
-                                pending_mails = int.Parse(dataLine);
+                                pending_mails.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                break;
+                            }
+
+                        case var s when s.StartsWith("pending_mails["):
+                            {
+                                pending_mails.Add(dataLine);
                                 break;
                             }
 
                         case "pmail_timers":
                             {
-                                pmail_timers = int.Parse(dataLine);
+                                pmail_timers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
+
+                        case var s when s.StartsWith("pmail_timers["):
+                            {
+                                pmail_timers.Add(dataLine);
+                                break;
+                            }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
                 }
             }
         }
@@ -113,10 +138,17 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" unread_count: " + unread_count.ToString());
 
-            returnSB.AppendLine(" pending_mails: " + pending_mails.ToString());
+            returnSB.AppendLine(" pending_mails: " + pending_mails.Count);
+            for (int i = 0; i < pending_mails.Count; i++)
+                returnSB.AppendLine(" pending_mails[" + i + "]: " + pending_mails[i]);
 
-            returnSB.AppendLine(" pmail_timers: " + pmail_timers.ToString());
+            returnSB.AppendLine(" pmail_timers: " + pmail_timers.Count);
+            for (int i = 0; i < pmail_timers.Count; i++)
+                returnSB.AppendLine(" pmail_timers[" + i + "]: " + pmail_timers[i].ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

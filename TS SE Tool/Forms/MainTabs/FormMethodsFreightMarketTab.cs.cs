@@ -22,7 +22,9 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using System.Threading;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     public partial class FormMain
@@ -123,7 +125,7 @@ namespace TS_SE_Tool
                     // Area in which to put the text.
                     x = e.Bounds.Left + JobsItemMargin;
                     y = e.Bounds.Top - JobsItemMargin + JobsTextHeigh / 2;
-                    width = (e.Bounds.Right - e.Bounds.Left - JobsItemMargin * 4 - UrgencyImg[Job.Urgency].Width) / 2;
+                    width = (e.Bounds.Right - e.Bounds.Left - JobsItemMargin * 4 - UrgencyImg[Job.Urgency.ClampToInt32()].Width) / 2;
                     height = JobsTextHeigh;
 
                     dest_rect = new RectangleF(x, y, width, height);
@@ -149,14 +151,14 @@ namespace TS_SE_Tool
                     int cargoMass = 0;
 
                     if (tempExtCargo != null)                    
-                        cargoMass = (int)(tempExtCargo.Mass * Job.UnitsCount);
+                        cargoMass = (((SaveNumber)tempExtCargo.Mass) * Job.UnitsCount).ClampToInt32();
 
                     if (cargoMass > 0)
                         txtToWrite += " (" + Math.Floor(cargoMass * WeightMultiplier).ToString() + " " + ProgSettingsV.WeightMes + ")";
 
                     // Find the area in which to put the text.
                     x = e.Bounds.Left + companyIconTrueWidth + 4 * JobsItemMargin;
-                    y = e.Bounds.Top + JobsItemMargin * 2 + UrgencyImg[Job.Urgency].Height;
+                    y = e.Bounds.Top + JobsItemMargin * 2 + UrgencyImg[Job.Urgency.ClampToInt32()].Height;
                     width = e.Bounds.Right - JobsItemMargin - x;
                     height = e.Bounds.Bottom - JobsItemMargin - y;
 
@@ -170,7 +172,7 @@ namespace TS_SE_Tool
                     if (Job.Distance == 11111)                    
                         txtToWrite = Math.Floor(5 * DistanceMultiplier).ToString() + "* ";                    
                     else                    
-                        txtToWrite = Math.Floor(Job.Distance * DistanceMultiplier).ToString() + " ";                    
+                        txtToWrite = Math.Floor(Job.Distance.ClampToDecimal() * (decimal)DistanceMultiplier).ToString() + " ";                    
 
                     txtToWrite += ProgSettingsV.DistanceMes;
 
@@ -188,7 +190,7 @@ namespace TS_SE_Tool
 
                         // Currency
                         string currencyText = "";
-                        long newValue = (long)Math.Floor(Job.Ferryprice * CurrencyDictConversion[Globals.CurrencyName]);
+                        long newValue = ((SaveNumber)Math.Floor(Job.Ferryprice.ClampToDecimal() * (decimal)CurrencyDictConversion[Globals.CurrencyName])).ClampToInt64();
 
                         if (CurrencyDictFormat[Globals.CurrencyName][0] != "")
                             currencyText += CurrencyDictFormat[Globals.CurrencyName][0] + "-";
@@ -218,8 +220,9 @@ namespace TS_SE_Tool
 
         internal Image freightMarketGetCompanyIcon(string _companyName, Brush _brush)
         {
-            if (File.Exists(@"img\" + GameType + @"\companies\" + _companyName + ".dds"))
-                return ExtImgLoader(new string[] { @"img\" + GameType + @"\companies\" + _companyName + ".dds" }, 100, 32, 0, 0)[0];
+            string filepath = @"img\" + GameType + @"\companies\" + _companyName + ".dds";
+            if (File.Exists(filepath))
+                return Utilities.Graphics_TSSET.ddsImgLoader(filepath, 100, 32).images[0];
             else
             {
                 string currentDirName = Directory.GetCurrentDirectory() + @"\img\" + GameType + @"\companies";
@@ -227,7 +230,7 @@ namespace TS_SE_Tool
                 string[] files = Directory.GetFiles(currentDirName, searchpattern);
 
                 if (files.Length > 0)
-                    return ExtImgLoader(new string[] { files[0] }, 100, 32, 0, 0)[0];
+                    return Utilities.Graphics_TSSET.ddsImgLoader(files[0], 100, 32).images[0];
                 else                
                     return freightMarketDrawCompanyIconAsText(_companyName, 100, 32, _brush, 12);                
             }
@@ -273,10 +276,14 @@ namespace TS_SE_Tool
             //Country name translated
             if (countryName != "")
             {
+                textToWrite = "(";
+
                 if (CountriesDataList.ContainsKey(countryName))                
-                    textToWrite = "(" + CountriesDataList[countryName].ShortName + ")";                
+                    textToWrite += CountriesDataList[countryName].ShortName;                
                 else                
-                    textToWrite = "(" + countryName.First() + ")";
+                    textToWrite += countryName.First();
+
+                textToWrite += ")";
 
                 countryNameWidth = Convert.ToInt32(e.Graphics.MeasureString(textToWrite, BoldFont).Width);
 
@@ -326,7 +333,7 @@ namespace TS_SE_Tool
 
                 if (tempExtCargo != null)
                 {
-                    int cargoMass = (int)(tempExtCargo.Mass * _job.UnitsCount);
+                    int cargoMass = (((SaveNumber)tempExtCargo.Mass) * _job.UnitsCount).ClampToInt32();
                     if (cargoMass > 26000)
                         externalHeavy = true;
 
@@ -374,7 +381,7 @@ namespace TS_SE_Tool
             if (_job.Type == 2)            
                 cargoTypeImgList.Add(CargoTypeImg[2]);
 
-            cargoTypeImgList.Add(UrgencyImg[_job.Urgency]);
+            cargoTypeImgList.Add(UrgencyImg[_job.Urgency.ClampToInt32()]);
 
             return cargoTypeImgList;
         }
@@ -793,30 +800,25 @@ namespace TS_SE_Tool
             dc = new DataColumn("CargoName", typeof(string));
             combDT.Columns.Add(dc);
 
-            foreach (Cargo tempitem in CargoesList)
+            foreach (Cargo Item in CargoesList)
             {
-                if (CargoLngDict.TryGetValue(tempitem.CargoName, out string value))
-                {
-                    if (value != null && value != "")
-                    {
-                        string str = tempitem.CargoName;
+                string strName = Item.CargoName;
+                string сapName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(strName.Replace('_', ' '));
 
-                        combDT.Rows.Add(str, value);
+                if (CargoLngDict.TryGetValue(Item.CargoName, out string trName))
+                {
+                    if (trName != null && trName != "")
+                    {
+                        combDT.Rows.Add(strName, trName);
                     }
                     else
                     {
-                        string str = tempitem.CargoName;
-                        string CapName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(str);
-
-                        combDT.Rows.Add(str, CapName);
+                        combDT.Rows.Add(strName, сapName + " -nt");
                     }
                 }
                 else
                 {
-                    string str = tempitem.CargoName;
-                    string CapName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(str);
-
-                    combDT.Rows.Add(str, CapName);
+                    combDT.Rows.Add(strName, сapName + " -new");
                 }
             }
 
@@ -837,8 +839,7 @@ namespace TS_SE_Tool
             if (e.Index < 0)
                 return;
 
-            //if ((e.State & DrawItemState.ComboBoxEdit) == DrawItemState.ComboBoxEdit)
-            //    return;
+            CultureInfo ci = Thread.CurrentThread.CurrentUICulture;
 
             ComboBox lst = sender as ComboBox;
 
@@ -862,7 +863,7 @@ namespace TS_SE_Tool
                 CargoDN = lst.GetItemText(lst.Items[e.Index]);
 
             if (CargoName.EndsWith("_c"))
-                CargoDN += " (Cont)";
+                CargoDN += " " + ResourceManagerMain.GetPlainString("CargoContainer", ci); ;
 
             string txt = CargoDN;
 
@@ -1049,7 +1050,7 @@ namespace TS_SE_Tool
             float height = e.Bounds.Height;
             RectangleF layout_rect;
 
-            int urgIndex = int.Parse((string)((DataRowView)lst.Items[e.Index])[0]);
+            int urgIndex = SaveNumber.Parse((string)((DataRowView)lst.Items[e.Index])[0]).ClampToInt32();
 
             string txt = lst.GetItemText(lst.Items[e.Index]);
 
@@ -1086,24 +1087,30 @@ namespace TS_SE_Tool
             dc = new DataColumn("CargoType", typeof(int));
             combDT.Columns.Add(dc);
 
-            dc = new DataColumn("UnitsCount", typeof(int));
+            // [fix] units_count is carried as SaveNumber (arbitrary-precision). A column typed
+            //       int would be fed a SaveNumber and DataColumn.set_Item would throw
+            //       InvalidCastException ("...SaveNumber... not IConvertible... Int32") on add.
+            //       Type the column as SaveNumber so the value is stored as-is (no conversion,
+            //       no overflow). Read-back code already uses ...ToString() + SaveNumber.Parse.
+            dc = new DataColumn("UnitsCount", typeof(SaveNumber));
             combDT.Columns.Add(dc);
 
             Cargo TempCargo = CargoesList.Find(x => x.CargoName == comboBoxFreightMarketCargoList.SelectedValue.ToString().Split(new char[] { ',' })[0]);
 
             foreach (TrailerDefinition tempitem in TempCargo.TrailerDefList)
             {
-                string value = null;
+                string translatedCargoName = null;
 
-                CargoLngDict.TryGetValue(tempitem.DefName, out value);
+                CargoLngDict.TryGetValue(tempitem.DefName, out translatedCargoName);
+                string CapName = "";
 
-                if (value != null && value != "")
+                if (translatedCargoName != null && translatedCargoName != "")
                 {
-                    combDT.Rows.Add(tempitem.DefName, value + " (" + tempitem.UnitsCount + "u)", tempitem.CargoType, tempitem.UnitsCount);
-                }
+                    CapName = translatedCargoName;
+                }   
                 else
                 {
-                    string CapName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tempitem.DefName);
+                    CapName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(tempitem.DefName);
                     string[] CapNameArray = CapName.Split(new char[] { '.' });
 
                     CapName = "";
@@ -1111,9 +1118,11 @@ namespace TS_SE_Tool
                     {
                         CapName += CapNameArray[i] + " ";
                     }
+                }
 
-
-                    combDT.Rows.Add(tempitem.DefName, CapName + "(" + tempitem.UnitsCount + "u)", tempitem.CargoType, tempitem.UnitsCount);
+                foreach (CargoLoadVariants cargoVar in tempitem.CargoLoadVariants)
+                {
+                    combDT.Rows.Add(tempitem.DefName, CapName + "(" + cargoVar.UnitsCount + "u)", tempitem.CargoType, cargoVar.UnitsCount);
                 }
             }
 
@@ -1168,7 +1177,7 @@ namespace TS_SE_Tool
 
             string txt = DefDN;
 
-            int DefUnitsCount = int.Parse(((DataRowView)lst.Items[e.Index])[3].ToString());
+            int DefUnitsCount = SaveNumber.Parse(((DataRowView)lst.Items[e.Index])[3].ToString()).ClampToInt32();
 
             // Cargo Icons
             Image[] TypeImgs = new Image[5];
@@ -1426,8 +1435,8 @@ namespace TS_SE_Tool
             AddedJobsDictionary.Clear();
 
             listBoxFreightMarketAddedJobs.Items.Clear();
-            labelFreightMarketDistanceNumbers.Text = " - ";// + ProgSettingsV.DistanceMes;
-            buttonFreightMarketClearJobList.Enabled = false;
+
+            RefreshFreightMarketDistance();
         }
 
         private void checkBoxRandomDest_CheckedChanged(object sender, EventArgs e)
@@ -1481,32 +1490,37 @@ namespace TS_SE_Tool
                 }
 
                 //local variables
-                int CargoType = -1, UnitsCount = 1;
+                SaveNumber CargoType = -1, UnitsCount = 1;
                 string TruckName = "";
 
                 //Local Trailer Def DT
                 DataTable TrailerDefDTs = ((DataTable)comboBoxFreightMarketTrailerDef.DataSource).DefaultView.ToTable();
-                CargoType = int.Parse(TrailerDefDTs.Rows[comboBoxFreightMarketTrailerDef.SelectedIndex]["CargoType"].ToString());
-                UnitsCount = int.Parse(TrailerDefDTs.Rows[comboBoxFreightMarketTrailerDef.SelectedIndex]["UnitsCount"].ToString());
+                CargoType = SaveNumber.Parse(TrailerDefDTs.Rows[comboBoxFreightMarketTrailerDef.SelectedIndex]["CargoType"].ToString());
+                UnitsCount = SaveNumber.Parse(TrailerDefDTs.Rows[comboBoxFreightMarketTrailerDef.SelectedIndex]["UnitsCount"].ToString());
                 //Company truck for QJ
                 List<CompanyTruck> CompanyTruckType = CompanyTruckListDB.Where(x => x.Type == CargoType).ToList();
                 TruckName = CompanyTruckType[RandomValue.Next(CompanyTruckType.Count())].TruckName;
 
                 //True Distance
-                int TrueDistance = (int)(int.Parse(distance) * ProgSettingsV.TimeMultiplier);
+                SaveNumber TrueDistance = SaveNumber.Parse(distance) * ProgSettingsV.TimeMultiplier;
+                bool _realDistance = true;
 
                 if (distance == "11111")
                 {
-                    TrueDistance = (int)(5 * ProgSettingsV.TimeMultiplier);
+                    TrueDistance = 5 * ProgSettingsV.TimeMultiplier;
+                    _realDistance = false;
+
                     unCertainRouteLength = "*";
                 }
                 //Time untill job expires
-                uint ExpirationTime = (uint)(SiiNunitData.Economy.game_time + RandomValue.Next(180, 1800) + (JobsAmountAdded * ProgSettingsV.JobPickupTime * 60));
+                SaveNumber ExpirationTime = SiiNunitData.Economy.game_time;
+                ExpirationTime += RandomValue.Next(180, 1800);
+                ExpirationTime += (SaveNumber)JobsAmountAdded * ProgSettingsV.JobPickupTime * 60;
                 #endregion
 
                 //Creating Job data
-                JobAdded tempJobData = new JobAdded(SourceCity, SourceCompany, DestinationCity, DestinationCompany, Cargo, int.Parse(Urgency), CargoType,
-                    UnitsCount, TrueDistance, int.Parse(FerryTime), int.Parse(FerryPrice), ExpirationTime, TruckName, TrailerVariant, TrailerDefinition);
+                JobAdded tempJobData = new JobAdded(SourceCity, SourceCompany, DestinationCity, DestinationCompany, Cargo, SaveNumber.Parse(Urgency), CargoType,
+                    UnitsCount, TrueDistance, SaveNumber.Parse(FerryTime), SaveNumber.Parse(FerryPrice), ExpirationTime, TruckName, TrailerVariant, TrailerDefinition, _realDistance);
 
                 //Settign start point for loopback route
                 if (JobsAmountAdded == 0)
@@ -1595,7 +1609,9 @@ namespace TS_SE_Tool
 
                     if (e.Y < rect.Bottom)
                     {
-                        contextMenuStripFreightMarketJobList.Show(listBoxFreightMarketAddedJobs, e.Location);
+                        contextMenuStripMainStateChange("FreightMarketCargoList");
+
+                        contextMenuStripMain.Show(listBoxFreightMarketAddedJobs, e.Location);
                         int index = listBoxFreightMarketAddedJobs.IndexFromPoint(e.Location);
                         listBoxFreightMarketAddedJobs.SelectedIndex = index;
                     }
@@ -1680,14 +1696,17 @@ namespace TS_SE_Tool
         {
             if (listBoxFreightMarketAddedJobs.Items.Count > 0)
             {
-                int JobsTotalDistance = 0;
+                SaveNumber JobsTotalDistance = 0;
 
                 foreach (JobAdded tmpItem in listBoxFreightMarketAddedJobs.Items)
                 {
                     JobsTotalDistance += tmpItem.Distance;
+
+                    if (!tmpItem.realDistance)
+                        unCertainRouteLength = "*";
                 }
 
-                labelFreightMarketDistanceNumbers.Text = Math.Floor(JobsTotalDistance * DistanceMultiplier).ToString() + unCertainRouteLength + " " + ProgSettingsV.DistanceMes;
+                labelFreightMarketDistanceNumbers.Text = Math.Floor(JobsTotalDistance.ClampToDecimal() * (decimal)DistanceMultiplier).ToString() + unCertainRouteLength + " " + ProgSettingsV.DistanceMes;
             }
             else
             {

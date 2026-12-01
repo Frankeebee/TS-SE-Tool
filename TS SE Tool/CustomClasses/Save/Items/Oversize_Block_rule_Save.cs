@@ -8,11 +8,11 @@ namespace TS_SE_Tool.Save.Items
 {
     internal class Oversize_Block_rule_Save : SiiNBlockCore
     {
-        internal int escort_char_type = 0;
+        internal SaveNumber escort_char_type = 0;
 
-        internal UInt64 parent_trajectory_uid = 0;
+        internal SaveNumber parent_trajectory_uid = 0;
 
-        internal int parent_trajectory_idx = 0;
+        internal SaveNumber parent_trajectory_idx = 0;
 
         internal Oversize_Block_rule_Save()
         { }
@@ -39,6 +39,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -46,30 +51,38 @@ namespace TS_SE_Tool.Save.Items
 
                         case "escort_char_type":
                             {
-                                escort_char_type = int.Parse(dataLine);
+                                escort_char_type = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "parent_trajectory_uid":
                             {
-                                parent_trajectory_uid = UInt64.Parse(dataLine);
+                                parent_trajectory_uid = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "parent_trajectory_idx":
                             {
-                                parent_trajectory_idx = int.Parse(dataLine);
+                                parent_trajectory_idx = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
 
 
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -91,6 +104,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" parent_trajectory_uid: " + parent_trajectory_uid.ToString());
             returnSB.AppendLine(" parent_trajectory_idx: " + parent_trajectory_idx.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

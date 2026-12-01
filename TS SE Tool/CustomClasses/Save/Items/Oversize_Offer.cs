@@ -14,7 +14,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal SCS_String truck { get; set; } = "";
 
-        internal uint expiration { get; set; } = 0;
+        internal SaveNumber expiration { get; set; } = 0;
 
         internal SCS_String intro_cutscene { get; set; } = "";
         internal SCS_String outro_cutscene { get; set; } = "";
@@ -44,6 +44,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -63,7 +68,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "expiration":
                             {
-                                expiration = uint.Parse(dataLine);
+                                expiration = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -78,12 +83,20 @@ namespace TS_SE_Tool.Save.Items
                                 outro_cutscene = dataLine;
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -105,6 +118,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" intro_cutscene: " + intro_cutscene.ToString());
             returnSB.AppendLine(" outro_cutscene: " + outro_cutscene.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

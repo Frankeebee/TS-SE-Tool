@@ -32,7 +32,10 @@ namespace TS_SE_Tool.Utilities
                 Array.Reverse(stringByteArray);
 
                 //Get bytes
-                byte[] tmpByteArray = BitConverter.GetBytes( uint.Parse(string.Concat(stringByteArray),System.Globalization.NumberStyles.HexNumber) );
+                uint bits;
+                if (!uint.TryParse(string.Concat(stringByteArray), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out bits))
+                    return 0f;
+                byte[] tmpByteArray = BitConverter.GetBytes(bits);
 
                 if (BitConverter.IsLittleEndian)                
                     tmpByteArray = tmpByteArray.Reverse().ToArray();
@@ -42,7 +45,8 @@ namespace TS_SE_Tool.Utilities
             }
             else
             {
-                return float.Parse(_input, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture);
+                float parsed;
+                return float.TryParse(_input, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out parsed) ? parsed : 0f;
             }
         }
 
@@ -56,16 +60,13 @@ namespace TS_SE_Tool.Utilities
         {
             if (!Single.IsNaN(_input))
             {
-                int intFloat = (int)_input;
-
-                if (intFloat - _input != 0 || _input >= 1e7)
+                if (_input <= int.MaxValue && _input >= int.MinValue)
                 {
-                    return "&" + SingleFloatToHexFloat(_input);
+                    int intFloat = (int)_input;
+                    if (intFloat - _input == 0 && _input < 1e7)
+                        return _input.ToString("g6", System.Globalization.CultureInfo.InvariantCulture);
                 }
-                else
-                {
-                    return _input.ToString("g6", System.Globalization.CultureInfo.InvariantCulture);
-                }
+                return "&" + SingleFloatToHexFloat(_input);
             }
             else
             {
@@ -89,7 +90,7 @@ namespace TS_SE_Tool.Utilities
 
         public static string IntegerToHexString(uint _integer)
         {
-            return _integer.ToString("X2");
+            return _integer.ToString("X8");
         }
 
         public static string IntegerToBinString(int _integer)

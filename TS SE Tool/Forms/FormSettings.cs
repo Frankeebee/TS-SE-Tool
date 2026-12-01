@@ -26,6 +26,7 @@ using System.IO;
 using System.Globalization;
 using System.Threading;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     public partial class FormSettings : Form
@@ -36,7 +37,7 @@ namespace TS_SE_Tool
         {
             InitializeComponent();
 
-            this.Icon = Utilities.TS_Graphics.IconFromImage(MainForm.ProgUIImgsDict["Settings"]);            
+            this.Icon = Utilities.Graphics_TSSET.IconFromImage(MainForm.ProgUIImgsDict["Settings"]);            
 
             this.SuspendLayout();
 
@@ -292,7 +293,7 @@ namespace TS_SE_Tool
         //
         private void numericUpDownSettingLoopCitys_ValueChanged(object sender, EventArgs e)
         {
-            MainForm.ProgSettingsV.LoopEvery = Convert.ToByte(numericUpDownSettingLoopCitys.Value);
+            MainForm.ProgSettingsV.LoopEvery = ((SaveNumber)numericUpDownSettingLoopCitys.Value).ClampToByte();
         }
 
         //Buttons
@@ -307,8 +308,8 @@ namespace TS_SE_Tool
             MainForm.ProgSettingsV.WeightMes = comboBoxWeightMesSelect.SelectedValue.ToString();
             MainForm.ProgSettingsV.CurrencyMesETS2 = comboBoxSettingCurrencySelectETS2.SelectedValue.ToString();
             MainForm.ProgSettingsV.CurrencyMesATS = comboBoxSettingCurrencySelectATS.SelectedValue.ToString();
-            MainForm.ProgSettingsV.JobPickupTime = (short)(numericUpDownSettingPickTimeH.Value + numericUpDownSettingPickTimeD.Value * 24);
-            MainForm.ProgSettingsV.LoopEvery = (byte)(numericUpDownSettingLoopCitys.Value);
+            MainForm.ProgSettingsV.JobPickupTime = ((SaveNumber)(numericUpDownSettingPickTimeH.Value + numericUpDownSettingPickTimeD.Value * 24)).ClampToInt16();
+            MainForm.ProgSettingsV.LoopEvery = ((SaveNumber)numericUpDownSettingLoopCitys.Value).ClampToByte();
 
             MainForm.ProgSettingsV.WriteConfigToFile();
 

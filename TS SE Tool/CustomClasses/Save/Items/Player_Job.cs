@@ -14,25 +14,25 @@ namespace TS_SE_Tool.Save.Items
         internal string company_truck { get; set; } = "";
         internal string company_trailer { get; set; } = "";
 
-        internal Vector_3f_4f target_placement { get; set; } = new Vector_3f_4f();
-        internal Vector_3f_4f target_placement_medium { get; set; } = new Vector_3f_4f();
-        internal Vector_3f_4f target_placement_hard { get; set; } = new Vector_3f_4f();
-        internal Vector_3f_4f target_placement_rigid { get; set; } = new Vector_3f_4f();
-        internal Vector_3f_4f source_placement { get; set; } = new Vector_3f_4f();
+        internal SCS_Placement target_placement { get; set; } = new SCS_Placement();
+        internal SCS_Placement target_placement_medium { get; set; } = new SCS_Placement();
+        internal SCS_Placement target_placement_hard { get; set; } = new SCS_Placement();
+        internal SCS_Placement target_placement_rigid { get; set; } = new SCS_Placement();
+        internal SCS_Placement source_placement { get; set; } = new SCS_Placement();
 
-        internal int? selected_target { get; set; } = 0;
-        internal int time_lower_limit { get; set; } = 0;
-        internal int? time_upper_limit { get; set; } = 0;
-        internal int job_distance { get; set; } = 0;
+        internal SaveNumber? selected_target { get; set; } = 0;
+        internal SaveNumber time_lower_limit { get; set; } = 0;
+        internal SaveNumber? time_upper_limit { get; set; } = 0;
+        internal SCS_Float job_distance { get; set; } = 0;
 
         internal SCS_Float fuel_consumed { get; set; } = 0;
         internal SCS_Float last_reported_fuel { get; set; } = 0;
 
-        internal int total_fines { get; set; } = 0;
+        internal SaveNumber total_fines { get; set; } = 0;
 
         internal bool is_trailer_loaded { get; set; } = false;
 
-        internal int? online_job_id { get; set; } = null;
+        internal SaveNumber? online_job_id { get; set; } = null;
 
         internal string online_job_trailer_model { get; set; } = "";
 
@@ -42,24 +42,24 @@ namespace TS_SE_Tool.Save.Items
         internal string source_company { get; set; } = "";
         internal string target_company { get; set; } = "";
 
-        internal int cargo_model_index { get; set; } = 0;
+        internal SaveNumber cargo_model_index { get; set; } = 0;
 
         internal bool is_articulated { get; set; } = false;
         internal bool is_cargo_market_job { get; set; } = false;
 
-        internal int start_time { get; set; } = 0;
-        internal int planned_distance_km { get; set; } = 0;
-        internal int ferry_time { get; set; } = 0;
-        internal int ferry_price { get; set; } = 0;
-        internal int urgency { get; set; } = 0;
+        internal SaveNumber start_time { get; set; } = 0;
+        internal SaveNumber planned_distance_km { get; set; } = 0;
+        internal SaveNumber ferry_time { get; set; } = 0;
+        internal SaveNumber ferry_price { get; set; } = 0;
+        internal SaveNumber urgency { get; set; } = 0;
 
         internal string special { get; set; } = "";
 
-        internal int units_count { get; set; } = 0;
-        internal int fill_ratio { get; set; } = 0;
+        internal SaveNumber units_count { get; set; } = 0;
+        internal SaveNumber fill_ratio { get; set; } = 0;
 
         #endregion
-        
+
         internal Player_Job()
         { }
 
@@ -86,6 +86,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -105,55 +110,55 @@ namespace TS_SE_Tool.Save.Items
 
                         case "target_placement":
                             {
-                                target_placement = new Vector_3f_4f(dataLine);
+                                target_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "target_placement_medium":
                             {
-                                target_placement_medium = new Vector_3f_4f(dataLine);
+                                target_placement_medium = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "target_placement_hard":
                             {
-                                target_placement_hard = new Vector_3f_4f(dataLine);
+                                target_placement_hard = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "target_placement_rigid":
                             {
-                                target_placement_rigid = new Vector_3f_4f(dataLine);
+                                target_placement_rigid = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "source_placement":
                             {
-                                source_placement = new Vector_3f_4f(dataLine);
+                                source_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "selected_target":
                             {
-                                selected_target = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                selected_target = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "time_lower_limit":
                             {
-                                time_lower_limit = int.Parse(dataLine);
+                                time_lower_limit = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "time_upper_limit":
                             {
-                                time_upper_limit = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                time_upper_limit = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "job_distance":
                             {
-                                job_distance = int.Parse(dataLine);
+                                job_distance = dataLine;
                                 break;
                             }
 
@@ -171,7 +176,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "total_fines":
                             {
-                                total_fines = int.Parse(dataLine);
+                                total_fines = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -183,7 +188,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "online_job_id":
                             {
-                                online_job_id = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                online_job_id = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -219,7 +224,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "cargo_model_index":
                             {
-                                cargo_model_index = int.Parse(dataLine);
+                                cargo_model_index = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -237,31 +242,31 @@ namespace TS_SE_Tool.Save.Items
 
                         case "start_time":
                             {
-                                start_time = int.Parse(dataLine);
+                                start_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "planned_distance_km":
                             {
-                                planned_distance_km = int.Parse(dataLine);
+                                planned_distance_km = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "ferry_time":
                             {
-                                ferry_time = int.Parse(dataLine);
+                                ferry_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "ferry_price":
                             {
-                                ferry_price = int.Parse(dataLine);
+                                ferry_price = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "urgency":
                             {
-                                urgency = int.Parse(dataLine);
+                                urgency = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -273,21 +278,29 @@ namespace TS_SE_Tool.Save.Items
 
                         case "units_count":
                             {
-                                units_count = int.Parse(dataLine);
+                                units_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "fill_ratio":
                             {
-                                fill_ratio = int.Parse(dataLine);
+                                fill_ratio = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -357,6 +370,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" fill_ratio: " + fill_ratio.ToString());
 
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

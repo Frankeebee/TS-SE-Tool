@@ -10,9 +10,9 @@ namespace TS_SE_Tool.Save.Items
     {
         internal List<bool> handled_array { get; set; } = new List<bool>();
 
-        internal List<int> stage_array { get; set; } = new List<int>();
+        internal List<SaveNumber> stage_array { get; set; } = new List<SaveNumber>();
 
-        internal UInt64 trajectory_uid { get; set; } = 0;
+        internal SaveNumber trajectory_uid { get; set; } = 0;
 
 
         internal Trajectory_orders_Save()
@@ -40,6 +40,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -47,7 +52,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "handled_array":
                             {
-                                handled_array.Capacity = int.Parse(dataLine);
+                                handled_array.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -59,27 +64,35 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stage_array":
                             {
-                                stage_array.Capacity = int.Parse(dataLine);
+                                stage_array.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("stage_array["):
                             {
-                                stage_array.Add(int.Parse(dataLine));
+                                stage_array.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "trajectory_uid":
                             {
-                                trajectory_uid = UInt64.Parse(dataLine);
+                                trajectory_uid = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -107,6 +120,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" trajectory_uid: " + trajectory_uid.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

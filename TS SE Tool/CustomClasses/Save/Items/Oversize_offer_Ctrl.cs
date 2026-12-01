@@ -9,7 +9,7 @@ namespace TS_SE_Tool.Save.Items
     class Oversize_offer_Ctrl : SiiNBlockCore
     {
         internal List<string> route_offers { get; set; } = new List<string>();
-        
+
         internal Oversize_offer_Ctrl()
         { }
 
@@ -34,6 +34,11 @@ namespace TS_SE_Tool.Save.Items
 
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -41,7 +46,7 @@ namespace TS_SE_Tool.Save.Items
 
                     case "route_offers":
                         {
-                            route_offers.Capacity = int.Parse(dataLine);
+                            route_offers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
@@ -51,6 +56,13 @@ namespace TS_SE_Tool.Save.Items
                             break;
                         }
 
+                
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
                 }
             }
         }
@@ -70,6 +82,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < route_offers.Count; i++)
                 returnSB.AppendLine(" route_offers[" + i + "]: " + route_offers[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

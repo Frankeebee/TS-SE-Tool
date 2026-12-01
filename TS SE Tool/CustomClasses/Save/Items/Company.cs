@@ -14,16 +14,19 @@ namespace TS_SE_Tool.Save.Items
 
         internal string delivered_trailer { get; set; } = "";
 
-        internal List<Vector_3f> delivered_pos { get; set; } = new List<Vector_3f>();
+        internal List<SCS_Placement> delivered_pos { get; set; } = new List<SCS_Placement>();
 
         internal List<string> job_offer { get; set; } = new List<string>();
 
-        internal List<uint> cargo_offer_seeds { get; set; } = new List<uint>();
+        internal List<SaveNumber> cargo_offer_seeds { get; set; } = new List<SaveNumber>();
 
         internal bool discovered { get; set; } = false;
 
-        internal int? reserved_trailer_slot { get; set; } = null;
+        internal SaveNumber? reserved_trailer_slot { get; set; } = null;
 
+        internal SaveNumber state { get; set; } = 0;
+
+        internal SaveNumber state_change_time { get; set; } = 0;
 
         internal Company()
         { }
@@ -50,6 +53,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -69,19 +77,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "delivered_pos":
                             {
-                                delivered_pos.Capacity = int.Parse(dataLine);
+                                delivered_pos.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("delivered_pos["):
                             {
-                                delivered_pos.Add(new Vector_3f(dataLine));
+                                delivered_pos.Add(new SCS_Placement(dataLine));
                                 break;
                             }
 
                         case "job_offer":
                             {
-                                job_offer.Capacity = int.Parse(dataLine);
+                                job_offer.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -93,13 +101,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "cargo_offer_seeds":
                             {
-                                cargo_offer_seeds.Capacity = int.Parse(dataLine);
+                                cargo_offer_seeds.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("cargo_offer_seeds["):
                             {
-                                cargo_offer_seeds.Add(uint.Parse(dataLine));
+                                cargo_offer_seeds.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
@@ -111,16 +119,35 @@ namespace TS_SE_Tool.Save.Items
 
                         case "reserved_trailer_slot":
                             {
-                                reserved_trailer_slot = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                reserved_trailer_slot = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
+                        case "state":
+                            {
+                                state = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "state_change_time":
+                            {
+                                state_change_time = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -153,6 +180,15 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" reserved_trailer_slot: " + (reserved_trailer_slot == null ? "nil" : reserved_trailer_slot.ToString()));
 
+            if (_version >= (byte)saveVTV.v146)
+            {
+                returnSB.AppendLine(" state: " + state.ToString());
+                returnSB.AppendLine(" state_change_time: " + state_change_time.ToString());
+            }
+
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

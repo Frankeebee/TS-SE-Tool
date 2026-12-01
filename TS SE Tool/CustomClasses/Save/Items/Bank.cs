@@ -11,9 +11,9 @@ namespace TS_SE_Tool.Save.Items
 {
     class Bank : SiiNBlockCore
     {
-        internal Int64 money_account { get; set; } = 0;
+        internal SaveNumber money_account { get; set; } = 0;
 
-        internal int coinsurance_fixed { get; set; } = 0;
+        internal SaveNumber coinsurance_fixed { get; set; } = 0;
 
         internal SCS_Float coinsurance_ratio { get; set; } = 0;
 
@@ -23,7 +23,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal bool app_enabled { get; set; } = false;
 
-        internal int loan_limit { get; set; } = 0;
+        internal SaveNumber loan_limit { get; set; } = 0;
 
         internal SCS_Float payment_timer { get; set; } = 0;
 
@@ -31,7 +31,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal SCS_Float overdraft_timer { get; set; } = 0;
 
-        internal int overdraft_warn_count { get; set; } = 0;
+        internal SaveNumber overdraft_warn_count { get; set; } = 0;
 
         internal bool sell_players_truck_later { get; set; } = false;
 
@@ -62,6 +62,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -69,13 +74,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "money_account":
                             {
-                                money_account = Int64.Parse(dataLine);
+                                money_account = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "coinsurance_fixed":
                             {
-                                coinsurance_fixed = int.Parse(dataLine);
+                                coinsurance_fixed = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -93,7 +98,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "loans":
                             {
-                                loans.Capacity = int.Parse(dataLine);
+                                loans.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -111,7 +116,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "loan_limit":
                             {
-                                loan_limit = int.Parse(dataLine);
+                                loan_limit = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -135,7 +140,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "overdraft_warn_count":
                             {
-                                overdraft_warn_count = int.Parse(dataLine);
+                                overdraft_warn_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -150,12 +155,20 @@ namespace TS_SE_Tool.Save.Items
                                 sell_players_trailer_later = bool.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -190,6 +203,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" sell_players_truck_later: " + sell_players_truck_later.ToString().ToLower());
             returnSB.AppendLine(" sell_players_trailer_later: " + sell_players_trailer_later.ToString().ToLower());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

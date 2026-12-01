@@ -23,21 +23,27 @@ namespace TS_SE_Tool.Utilities
 
         public static DateTime UnixTimeStampToDateTime(double _unixTimeStamp)
         {
-            // Unix timestamp is seconds past epoch
-            DateTime dtDateTime = EpochTime.AddSeconds(_unixTimeStamp).ToLocalTime();
-
-            return dtDateTime;
+            if (double.IsNaN(_unixTimeStamp) || double.IsInfinity(_unixTimeStamp))
+                return DateTime.MinValue;
+            try
+            {
+                return EpochTime.AddSeconds(_unixTimeStamp).ToLocalTime();
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                return _unixTimeStamp < 0 ? DateTime.MinValue : DateTime.MaxValue;
+            }
         }
 
-        public static uint DateTimeToUnixTimeStamp(DateTime _dateTime)
+        public static long DateTimeToUnixTimeStamp(DateTime _dateTime)
         {
             // Unix timestamp is seconds past epoch
-            uint unixTimeStamp = Convert.ToUInt32(Math.Floor(_dateTime.ToUniversalTime().Subtract(EpochTime).TotalSeconds));
+            long unixTimeStamp = Convert.ToInt64(Math.Floor(_dateTime.ToUniversalTime().Subtract(EpochTime).TotalSeconds));
 
             return unixTimeStamp;
         }
 
-        public static uint DateTimeToUnixTimeStamp()
+        public static long DateTimeToUnixTimeStamp()
         {
             // Unix timestamp is seconds past epoch
             DateTime _dateTime = DateTime.Now;

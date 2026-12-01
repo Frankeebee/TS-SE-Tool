@@ -12,7 +12,7 @@ namespace TS_SE_Tool.Save.Items
     class Vehicle_Sound_Accessory : SiiNBlockCore
     {
         internal string data_path { get; set; } = "";
-        internal uint refund { get; set; } = 0;
+        internal SaveNumber refund { get; set; } = 0;
 
         internal Vehicle_Sound_Accessory()
         { }
@@ -40,6 +40,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -53,15 +58,23 @@ namespace TS_SE_Tool.Save.Items
 
                         case "refund":
                             {
-                                refund = uint.Parse(dataLine);
+                                refund = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -77,6 +90,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" data_path: " + data_path);
             returnSB.AppendLine(" refund: " + refund.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();
@@ -84,6 +100,11 @@ namespace TS_SE_Tool.Save.Items
             this.removeWritenBlock(_nameless);
 
             return returnString;
+        }
+
+        public override string ToString()
+        {
+            return base.ToString().Split(new char[] { '.' })[3];
         }
     }
 }

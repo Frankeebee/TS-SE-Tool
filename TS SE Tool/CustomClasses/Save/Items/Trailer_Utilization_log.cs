@@ -13,8 +13,8 @@ namespace TS_SE_Tool.Save.Items
     {
         internal List<string> entries { get; set; } = new List<string>();
 
-        internal int total_driven_distance_km { get; set; } = 0;
-        internal int total_transported_cargoes { get; set; } = 0;
+        internal SaveNumber total_driven_distance_km { get; set; } = 0;
+        internal SaveNumber total_transported_cargoes { get; set; } = 0;
 
         internal SCS_Float total_transported_weight { get; set; } = 0;
 
@@ -44,6 +44,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -51,7 +56,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "entries":
                             {
-                                entries.Capacity = int.Parse(dataLine);
+                                entries.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -63,13 +68,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "total_driven_distance_km":
                             {
-                                total_driven_distance_km = int.Parse(dataLine);
+                                total_driven_distance_km = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "total_transported_cargoes":
                             {
-                                total_transported_cargoes = int.Parse(dataLine);
+                                total_transported_cargoes = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -78,12 +83,20 @@ namespace TS_SE_Tool.Save.Items
                                 total_transported_weight = dataLine;
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -104,6 +117,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" total_transported_cargoes: " + total_transported_cargoes.ToString());
             returnSB.AppendLine(" total_transported_weight: " + total_transported_weight.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

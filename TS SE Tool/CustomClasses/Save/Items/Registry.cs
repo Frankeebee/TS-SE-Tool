@@ -8,13 +8,13 @@ namespace TS_SE_Tool.Save.Items
 {
     class Registry : SiiNBlockCore
     {
-        internal List<int> data { get; set; } = new List<int>();
+        internal List<SaveNumber> data { get; set; } = new List<SaveNumber>();
 
         internal List<bool> valid { get; set; } = new List<bool>();
 
-        internal List<int> keys { get; set; } = new List<int>();
+        internal List<SaveNumber> keys { get; set; } = new List<SaveNumber>();
 
-        internal List<int> index { get; set; } = new List<int>();
+        internal List<SaveNumber> index { get; set; } = new List<SaveNumber>();
 
 
         internal Registry()
@@ -42,6 +42,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -49,19 +54,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "data":
                             {
-                                data.Capacity = int.Parse(dataLine);
+                                data.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("data["):
                             {
-                                data.Add(int.Parse(dataLine));
+                                data.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "valid":
                             {
-                                valid.Capacity = int.Parse(dataLine);
+                                valid.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -73,34 +78,42 @@ namespace TS_SE_Tool.Save.Items
 
                         case "keys":
                             {
-                                keys.Capacity = int.Parse(dataLine);
+                                keys.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("keys["):
                             {
-                                keys.Add(int.Parse(dataLine));
+                                keys.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "index":
                             {
-                                index.Capacity = int.Parse(dataLine);
+                                index.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("index["):
                             {
-                                index.Add(int.Parse(dataLine));
+                                index.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -133,6 +146,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < index.Count; i++)
                 returnSB.AppendLine(" index[" + i + "]: " + index[i].ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

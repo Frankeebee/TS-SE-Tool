@@ -12,15 +12,15 @@ namespace TS_SE_Tool.Save.Items
 {
     class Bank_Loan : SiiNBlockCore
     {
-        internal int amount { get; set; } = 0;
+        internal SaveNumber amount { get; set; } = 0;
 
-        internal int original_amount { get; set; } = 0;
+        internal SaveNumber original_amount { get; set; } = 0;
 
-        internal int time_stamp { get; set; } = 0;
+        internal SaveNumber time_stamp { get; set; } = 0;
 
         internal SCS_Float interest_rate { get; set; } = 0;
 
-        internal int duration { get; set; } = 0;
+        internal SaveNumber duration { get; set; } = 0;
 
         internal Bank_Loan()
         { }
@@ -47,6 +47,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -54,19 +59,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "amount":
                             {
-                                amount = int.Parse(dataLine);
+                                amount = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "original_amount":
                             {
-                                original_amount = int.Parse(dataLine);
+                                original_amount = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "time_stamp":
                             {
-                                time_stamp = int.Parse(dataLine);
+                                time_stamp = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -78,15 +83,23 @@ namespace TS_SE_Tool.Save.Items
 
                         case "duration":
                             {
-                                duration = int.Parse(dataLine);
+                                duration = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -110,6 +123,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" interest_rate: " + interest_rate.ToString());
             returnSB.AppendLine(" duration: " + duration);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

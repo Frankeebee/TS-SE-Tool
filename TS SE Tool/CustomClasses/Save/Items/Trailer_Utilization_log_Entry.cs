@@ -8,8 +8,8 @@ namespace TS_SE_Tool.Save.Items
 {
     class Trailer_Utilization_log_Entry : SiiNBlockCore
     {
-        internal int economy_day { get; set; } = 0;
-        internal int use_time { get; set; } = 0;
+        internal SaveNumber economy_day { get; set; } = 0;
+        internal SaveNumber use_time { get; set; } = 0;
 
         internal Trailer_Utilization_log_Entry()
         { }
@@ -36,6 +36,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -43,21 +48,29 @@ namespace TS_SE_Tool.Save.Items
 
                         case "economy_day":
                             {
-                                economy_day = int.Parse(dataLine);
+                                economy_day = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "use_time":
                             {
-                                use_time = int.Parse(dataLine);
+                                use_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -73,6 +86,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" economy_day: " + economy_day.ToString());
             returnSB.AppendLine(" use_time: " + use_time.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

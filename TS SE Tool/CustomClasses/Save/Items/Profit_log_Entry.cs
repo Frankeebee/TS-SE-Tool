@@ -8,15 +8,15 @@ namespace TS_SE_Tool.Save.Items
 {
     class Profit_log_Entry : SiiNBlockCore
     {
-        internal int revenue { get; set; } = 0;
-        internal int wage { get; set; } = 0;
-        internal int maintenance { get; set; } = 0;
-        internal int fuel { get; set; } = 0;
-        internal int distance { get; set; } = 0;
+        internal SaveNumber revenue { get; set; } = 0;
+        internal SaveNumber wage { get; set; } = 0;
+        internal SaveNumber maintenance { get; set; } = 0;
+        internal SaveNumber fuel { get; set; } = 0;
+        internal SaveNumber distance { get; set; } = 0;
 
         internal bool distance_on_job { get; set; } = false;
 
-        internal int cargo_count { get; set; } = 0;
+        internal SaveNumber cargo_count { get; set; } = 0;
 
         internal string cargo { get; set; } = "";
         internal string source_city { get; set; } = "";
@@ -24,7 +24,7 @@ namespace TS_SE_Tool.Save.Items
         internal string destination_city { get; set; } = "";
         internal string destination_company { get; set; } = "";
 
-        internal int timestamp_day { get; set; } = 0;
+        internal SaveNumber timestamp_day { get; set; } = 0;
 
         internal Profit_log_Entry()
         { }
@@ -52,6 +52,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -59,31 +64,31 @@ namespace TS_SE_Tool.Save.Items
 
                         case "revenue":
                             {
-                                revenue = int.Parse(dataLine);
+                                revenue = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "wage":
                             {
-                                wage = int.Parse(dataLine);
+                                wage = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "maintenance":
                             {
-                                maintenance = int.Parse(dataLine);
+                                maintenance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "fuel":
                             {
-                                fuel = int.Parse(dataLine);
+                                fuel = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "distance":
                             {
-                                distance = int.Parse(dataLine);
+                                distance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -95,7 +100,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "cargo_count":
                             {
-                                cargo_count = int.Parse(dataLine);
+                                cargo_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -131,15 +136,23 @@ namespace TS_SE_Tool.Save.Items
 
                         case "timestamp_day":
                             {
-                                timestamp_day = int.Parse(dataLine);
+                                timestamp_day = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -170,6 +183,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" timestamp_day: " + timestamp_day.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

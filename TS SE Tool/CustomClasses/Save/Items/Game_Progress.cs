@@ -40,6 +40,11 @@ namespace TS_SE_Tool.Save.Items
 
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -65,7 +70,7 @@ namespace TS_SE_Tool.Save.Items
 
                     case "owned_trucks":
                         {
-                            owned_trucks.Capacity = int.Parse(dataLine);
+                            owned_trucks.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
@@ -75,6 +80,13 @@ namespace TS_SE_Tool.Save.Items
                             break;
                         }
 
+                
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
                 }
             }
         }
@@ -100,6 +112,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < owned_trucks.Count; i++)
                 returnSB.AppendLine(" owned_trucks[" + i + "]: " + owned_trucks[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

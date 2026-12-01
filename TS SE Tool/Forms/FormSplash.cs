@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -35,10 +35,7 @@ namespace TS_SE_Tool
 {
     public partial class FormSplash : Form
     {
-        string[] NewVersion = { "", "" };
         FormMain MainForm = Application.OpenForms.OfType<FormMain>().Single();
-
-        bool CheckForUpdates = true;
 
         public FormSplash()
         {
@@ -53,58 +50,23 @@ namespace TS_SE_Tool
                 labelVersion.Text = String.Format(translatedString, Utilities.AssemblyData.AssemblyVersion);
             else
                 labelVersion.Text = String.Format("{0} (alpha)", Utilities.AssemblyData.AssemblyVersion);
+
+            labelSupportDeveloper.Visible = false;
+            buttonSupportDeveloper.Visible = false;
         }
 
         private void FormSplash_Load(object sender, EventArgs e)
         {
-            try
-            {
-                CheckForUpdates = Properties.Settings.Default.CheckUpdatesOnStartup;
-            }
-            catch
-            { }
-
             CheckLatestVersion();
         }
 
         private void FormSplash_Shown(object sender, EventArgs e)
-        {
-            try
-            {
-                CheckForUpdates = Properties.Settings.Default.CheckUpdatesOnStartup;
-            }
-            catch
-            {
-                MessageBox.Show("Please update manually in order to fix it.", "Installation corrupted", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                buttonOK.Click -= new EventHandler(this.buttonOK_Click);
-                buttonOK.Text = "Close application";
-                buttonOK.Click += new EventHandler(this.buttonOK_ClickCloseApp);
-            }
-        }
+        { }
 
         //Actions
         private void linkLabelNewVersion_Click(object sender, EventArgs e)
         {
-            buttonOK.Enabled = false;
-
-            FormCheckUpdates FormWindow = new FormCheckUpdates("download");
-            FormWindow.NewVersion = NewVersion;
-            DialogResult t = FormWindow.ShowDialog();
-
-            buttonOK.Enabled = true;
-            if(t == DialogResult.OK)
-            {
-                linkLabelNewVersion.Text = String.Format("You are using latest version!\r\n(Repair)");
-                linkLabelNewVersion.DisabledLinkColor = this.ForeColor;
-            }
-            else if (t == DialogResult.Abort)
-            {
-                linkLabelNewVersion.Text = String.Format("Something gone wrong. Please use links below for manual update.");
-                linkLabelNewVersion.DisabledLinkColor = Color.Red;
-            }
-
-            linkLabelNewVersion.LinkBehavior = LinkBehavior.NeverUnderline;
-            linkLabelNewVersion.Links[0].Enabled = false;
+            // [custom build] update flow removed - never offer to download the stock release
         }
         //Links
         private void linkFirst_Click(object sender, EventArgs e)
@@ -114,12 +76,12 @@ namespace TS_SE_Tool
 
         private void linkSecond_Click(object sender, EventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linTMPforum);
+            Process.Start(Utilities.Web_Utilities.External.linkTMPforum);
         }
 
         private void linkLabelGitHub_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linGithubReleasesLatest);
+            Process.Start(Utilities.Web_Utilities.External.linkGithubReleasesLatest);
         }
 
         private void linkLabelHelpLocalPDF_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -147,7 +109,7 @@ namespace TS_SE_Tool
             Application.Exit();
         }
 
-        private void buttonSupport_Click(object sender, EventArgs e)
+        private void buttonSupportDeveloper_Click(object sender, EventArgs e)
         {
             string url = Utilities.Web_Utilities.External.linkHelpDeveloper;
 
@@ -157,64 +119,32 @@ namespace TS_SE_Tool
         }
 
         //Extra
-        private async void CheckLatestVersion()
+        private void CheckLatestVersion()
         {
-            if (CheckForUpdates && Web_Utilities.External.CheckNewVersionTimeElapsed(MainForm.ProgSettingsV.LastUpdateCheck) )
+            // ---------------------------------------------------------------
+            // [custom build] The tool does not check for updates: it never determines
+            // whether this build is the latest one, and nothing is fetched from the net.
+            //
+            // Only a LOCAL integrity check is left (MainForm.TssetFoldersExist). If the
+            // distribution is missing img/ lang/ etc. the user is still warned and the app
+            // still refuses to continue. The old version-check links still sit in
+            // Web_Utilities but nothing reads them.
+            // ---------------------------------------------------------------
+            tableLayoutPanel2.RowStyles[3] = new RowStyle(SizeType.Absolute, 0F);
+
+            if (MainForm.TssetFoldersExist)
             {
-                SetLinkLabelNewVersionvisual(visualStatus.neutral);
-
-                linkLabelNewVersion.Text = "Checking ";
-
-                buttonOK.Text = "Checking for updates";
-
-                NewVersion = await Task.Run(() => Web_Utilities.External.CheckNewVersionAvailability(linkLabelNewVersion));
-
-                if (NewVersion != null && NewVersion[0] != "" && NewVersion[1] != "")
-                {
-                    bool? betterVersion = false;
-                    betterVersion = Web_Utilities.External.CheckNewVersionStatus(NewVersion);
-
-                    if (betterVersion is bool checkBool)
-                    {
-                        if (checkBool)
-                        {
-                            linkLabelNewVersion.Text = String.Format("New version {0} available!\r\n(Download)", NewVersion[0]);
-
-                            SetLinkLabelNewVersionvisual(visualStatus.good);
-                        }
-                        else
-                        {
-                            linkLabelNewVersion.Text = String.Format("You are using latest version!\r\n(Repair)");
-
-                            SetLinkLabelNewVersionvisual(visualStatus.neutralLinked);
-                        }
-
-                        linkLabelNewVersion.Click += new EventHandler(linkLabelNewVersion_Click);
-                    }
-                    else
-                    {
-                        linkLabelNewVersion.Text = String.Format("Hello developer =)");
-
-                        SetLinkLabelNewVersionvisual(visualStatus.neutral);
-                    }
-                }
-                else
-                {
-                    tableLayoutPanel2.RowStyles[3] = new RowStyle(SizeType.Absolute, 30F);
-
-                    linkLabelNewVersion.Text = String.Format("Cannot check for updates!");
-
-                    SetLinkLabelNewVersionvisual(visualStatus.bad);
-                }
-
-                //Update time whaen checking for updates
-                MainForm.ProgSettingsV.LastUpdateCheck = DateTime.Now;
+                buttonOK.Click += new EventHandler(buttonOK_Click);
+                buttonOK.Text = "OK";
             }
             else
-                tableLayoutPanel2.RowStyles[3] = new RowStyle(SizeType.Absolute, 0F);
+            {
+                SetLinkLabelNewVersionvisual(visualStatus.neutralBold);
+                linkLabelNewVersion.Text = "Your version is lacking important files!\r\nPlease reinstall the tool.";
 
-            buttonOK.Click += new EventHandler(buttonOK_Click);
-            buttonOK.Text = "OK";
+                buttonOK.Click += new EventHandler(buttonOK_ClickCloseApp);
+                buttonOK.Text = "Close";
+            }
         }
 
         //
@@ -222,7 +152,8 @@ namespace TS_SE_Tool
         {
             neutral = 0,
             good = 1,
-            neutralLinked = 2,
+            neutralBold = 2,
+            neutralLinked = 3,
             bad = -1
         }
 
@@ -238,6 +169,18 @@ namespace TS_SE_Tool
                         linkLabelNewVersion.LinkColor = this.ForeColor;
                         linkLabelNewVersion.DisabledLinkColor = this.ForeColor;
                         linkLabelNewVersion.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Regular, GraphicsUnit.Point, 204);
+
+                        break;
+                    }
+
+                case visualStatus.neutralBold:
+                    {
+                        linkLabelNewVersion.Links[0].Enabled = false;
+
+                        linkLabelNewVersion.LinkBehavior = LinkBehavior.NeverUnderline;
+                        linkLabelNewVersion.LinkColor = this.ForeColor;
+                        linkLabelNewVersion.DisabledLinkColor = this.ForeColor;
+                        linkLabelNewVersion.Font = new Font("Microsoft Sans Serif", 8.25F, FontStyle.Bold, GraphicsUnit.Point, 204);
 
                         break;
                     }
@@ -264,6 +207,7 @@ namespace TS_SE_Tool
 
                         break;
                     }
+
                 case visualStatus.bad:
                     {
                         linkLabelNewVersion.Links[0].Enabled = false;

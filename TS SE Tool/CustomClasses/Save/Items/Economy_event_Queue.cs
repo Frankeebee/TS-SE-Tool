@@ -34,6 +34,11 @@ namespace TS_SE_Tool.Save.Items
 
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -41,7 +46,7 @@ namespace TS_SE_Tool.Save.Items
 
                     case "data":
                         {
-                            data.Capacity = int.Parse(dataLine);
+                            data.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
@@ -50,6 +55,13 @@ namespace TS_SE_Tool.Save.Items
                             data.Add(dataLine);
                             break;
                         }
+                
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
                 }
             }
         }
@@ -70,6 +82,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < data.Count; i++)
                 returnSB.AppendLine(" data[" + i + "]: " + data[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

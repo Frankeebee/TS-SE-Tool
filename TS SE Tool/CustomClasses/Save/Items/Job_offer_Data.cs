@@ -8,16 +8,16 @@ namespace TS_SE_Tool.Save.Items
 {
     class Job_offer_Data : SiiNBlockCore
     {
-        internal string target { get; set; } = "";
+        internal Save.DataFormat.SCS_String target { get; set; } = "";
 
-        internal uint? expiration_time { get; set; } = null;
+        internal SaveNumber? expiration_time { get; set; } = null;
 
-        internal int? urgency { get; set; } = 0;
+        internal SaveNumber? urgency { get; set; } = 0;
 
-        internal int shortest_distance_km { get; set; } = 0;
+        internal SaveNumber shortest_distance_km { get; set; } = 0;
 
-        internal int ferry_time { get; set; } = 0;
-        internal int ferry_price { get; set; } = 0;
+        internal SaveNumber ferry_time { get; set; } = 0;
+        internal SaveNumber ferry_price { get; set; } = 0;
 
         internal string cargo { get; set; } = "";
 
@@ -26,11 +26,11 @@ namespace TS_SE_Tool.Save.Items
         internal string trailer_variant { get; set; } = "";
         internal string trailer_definition { get; set; } = "";
 
-        internal int units_count { get; set; } = 0;
+        internal SaveNumber units_count { get; set; } = 0;
 
-        internal int fill_ratio { get; set; } = 0;
+        internal SaveNumber fill_ratio { get; set; } = 0;
 
-        internal List<DataFormat.Vector_3f_4f> trailer_place { get; set; } = new List<DataFormat.Vector_3f_4f>();
+        internal List<DataFormat.SCS_Placement> trailer_place { get; set; } = new List<DataFormat.SCS_Placement>();
 
 
         internal Job_offer_Data()
@@ -58,6 +58,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -71,31 +76,31 @@ namespace TS_SE_Tool.Save.Items
 
                         case "expiration_time":
                             {
-                                expiration_time = dataLine == "nil" ? (uint?)null : uint.Parse(dataLine);
+                                                                expiration_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "urgency":
                             {
-                                urgency = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                                                urgency = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "shortest_distance_km":
                             {
-                                shortest_distance_km = int.Parse(dataLine);
+                                shortest_distance_km = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "ferry_time":
                             {
-                                ferry_time = int.Parse(dataLine);
+                                ferry_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "ferry_price":
                             {
-                                ferry_price = int.Parse(dataLine);
+                                ferry_price = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -125,33 +130,41 @@ namespace TS_SE_Tool.Save.Items
 
                         case "units_count":
                             {
-                                units_count = int.Parse(dataLine);
+                                units_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "fill_ratio":
                             {
-                                fill_ratio = int.Parse(dataLine);
+                                fill_ratio = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "trailer_place":
                             {
-                                trailer_place.Capacity = int.Parse(dataLine);
+                                trailer_place.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("trailer_place["):
                             {
-                                trailer_place.Add(new DataFormat.Vector_3f_4f(dataLine));
+                                trailer_place.Add(new DataFormat.SCS_Placement(dataLine));
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -164,7 +177,7 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine("job_offer_data : " + _nameless + " {");
 
-            returnSB.AppendLine(" target: " + target);
+            returnSB.AppendLine(" target: " + target.ToString());
 
             returnSB.AppendLine(" expiration_time: " + (expiration_time == null ? "nil" : expiration_time.ToString()));
             returnSB.AppendLine(" urgency: " + (urgency == null ? "nil" : urgency.ToString()));
@@ -186,6 +199,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < trailer_place.Count; i++)
                 returnSB.AppendLine(" trailer_place[" + i + "]: " + trailer_place[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

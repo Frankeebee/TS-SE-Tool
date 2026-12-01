@@ -10,7 +10,7 @@ namespace TS_SE_Tool.Save.Items
 {
     class Mail_Def : SiiNBlockCore
     {
-        internal int id { get; set; } = 0;
+        internal SaveNumber id { get; set; } = 0;
 
         internal SCS_String mail_text_ref { get; set; } = "";
 
@@ -21,7 +21,7 @@ namespace TS_SE_Tool.Save.Items
         internal bool accepted { get; set; } = false;
         internal bool expired { get; set; } = false;
 
-        internal int custom_data { get; set; } = 0;
+        internal SaveNumber custom_data { get; set; } = 0;
 
         internal Mail_Def()
         { }
@@ -48,6 +48,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -55,7 +60,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "id":
                             {
-                                id = int.Parse(dataLine);
+                                id = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -67,7 +72,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "param_keys":
                             {
-                                param_keys.Capacity = int.Parse(dataLine);
+                                param_keys.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -79,7 +84,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "param_values":
                             {
-                                param_values.Capacity = int.Parse(dataLine);
+                                param_values.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -109,15 +114,23 @@ namespace TS_SE_Tool.Save.Items
 
                         case "custom_data":
                             {
-                                custom_data = int.Parse(dataLine);
+                                custom_data = SaveNumber.Parse(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -148,6 +161,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" custom_data: " + custom_data.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

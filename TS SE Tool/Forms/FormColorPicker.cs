@@ -30,6 +30,7 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Threading;
 
+using TS_SE_Tool.Save.Items;
 namespace OpenPainter.ColorPicker
 {
 	public class FormColorPicker : Form
@@ -967,7 +968,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int hue = int.Parse(text);
+			int hue = SaveNumber.Parse(text).ClampToInt32();
 
 			if (hue < 0)
 			{
@@ -1019,7 +1020,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int sat = int.Parse(text);
+			int sat = SaveNumber.Parse(text).ClampToInt32();
 
 			if (sat < 0)
 			{
@@ -1071,7 +1072,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int lum = int.Parse(text);
+			int lum = SaveNumber.Parse(text).ClampToInt32();
 
 			if (lum < 0)
 			{
@@ -1123,7 +1124,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int red = int.Parse(text);
+			int red = SaveNumber.Parse(text).ClampToInt32();
 
 			if (red < 0)
 			{
@@ -1175,7 +1176,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int green = int.Parse(text);
+			int green = SaveNumber.Parse(text).ClampToInt32();
 
 			if (green < 0)
 			{
@@ -1227,7 +1228,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int blue = int.Parse(text);
+			int blue = SaveNumber.Parse(text).ClampToInt32();
 
 			if (blue < 0)
 			{
@@ -1279,7 +1280,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int cyan = int.Parse(text);
+			int cyan = SaveNumber.Parse(text).ClampToInt32();
 
 			if (cyan < 0)
 			{
@@ -1329,7 +1330,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int magenta = int.Parse(text);
+			int magenta = SaveNumber.Parse(text).ClampToInt32();
 
 			if (magenta < 0)
 			{
@@ -1381,7 +1382,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int yellow = int.Parse(text);
+			int yellow = SaveNumber.Parse(text).ClampToInt32();
 
 			if (yellow < 0)
 			{
@@ -1433,7 +1434,7 @@ namespace OpenPainter.ColorPicker
 				return;
 			}
 
-			int key = int.Parse(text);
+			int key = SaveNumber.Parse(text).ClampToInt32();
 
 			if (key < 0)
 			{
@@ -1492,9 +1493,9 @@ namespace OpenPainter.ColorPicker
 			g_text = hex_data.Substring(2, 2);
 			b_text = hex_data.Substring(4, 2);
 
-			r = int.Parse(r_text, System.Globalization.NumberStyles.HexNumber);
-			g = int.Parse(g_text, System.Globalization.NumberStyles.HexNumber);
-			b = int.Parse(b_text, System.Globalization.NumberStyles.HexNumber);
+			r = SaveNumber.Parse("0x" + (r_text)).ClampToInt32();
+			g = SaveNumber.Parse("0x" + (g_text)).ClampToInt32();
+			b = SaveNumber.Parse("0x" + (b_text)).ClampToInt32();
 
 			return Color.FromArgb(r, g, b);
 		}

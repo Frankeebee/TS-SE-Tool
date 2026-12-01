@@ -36,6 +36,11 @@ namespace TS_SE_Tool.Save.Items
 
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -43,7 +48,7 @@ namespace TS_SE_Tool.Save.Items
 
                     case "offers":
                         {
-                            offers.Capacity = int.Parse(dataLine);
+                            offers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
@@ -59,6 +64,13 @@ namespace TS_SE_Tool.Save.Items
                             break;
                         }
 
+                
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
                 }
             }
         }
@@ -77,6 +89,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" route: " + route);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

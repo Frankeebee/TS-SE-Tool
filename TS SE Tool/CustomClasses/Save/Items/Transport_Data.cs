@@ -10,15 +10,15 @@ namespace TS_SE_Tool.Save.Items
 {
     class Transport_Data : SiiNBlockCore
     {
-        internal int distance { get; set; } = 0;
-        internal uint time { get; set; } = 0;
-        internal int money { get; set; } = 0;
+        internal SaveNumber distance { get; set; } = 0;
+        internal SaveNumber time { get; set; } = 0;
+        internal SaveNumber money { get; set; } = 0;
 
-        internal List<int> count_per_adr { get; set; } = new List<int>();
+        internal List<SaveNumber> count_per_adr { get; set; } = new List<SaveNumber>();
 
         internal List<SCS_String> docks { get; set; } = new List<SCS_String>();
 
-        internal List<int> count_per_dock { get; set; } = new List<int>();
+        internal List<SaveNumber> count_per_dock { get; set; } = new List<SaveNumber>();
 
         internal Transport_Data()
         { }
@@ -43,9 +43,14 @@ namespace TS_SE_Tool.Save.Items
                 }
 
                 try
-                { 
+                {
                 switch (tagLine)
                 {
+                    case "}":
+                        {
+                            break;
+                        }
+
                     case "":
                         {
                             break;
@@ -53,37 +58,37 @@ namespace TS_SE_Tool.Save.Items
 
                     case "distance":
                         {
-                            distance = int.Parse(dataLine);
+                            distance = SaveNumber.Parse(dataLine);
                             break;
                         }
 
                     case "time":
                         {
-                            time = uint.Parse(dataLine);
+                            time = SaveNumber.Parse(dataLine);
                             break;
                         }
 
                     case "money":
                         {
-                            money = int.Parse(dataLine);
+                            money = SaveNumber.Parse(dataLine);
                             break;
                         }
 
                     case "count_per_adr":
                         {
-                            count_per_adr.Capacity = int.Parse(dataLine);
+                            count_per_adr.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
                     case var s when s.StartsWith("count_per_adr["):
                         {
-                            count_per_adr.Add(int.Parse(dataLine));
+                            count_per_adr.Add(SaveNumber.Parse(dataLine));
                             break;
                         }
 
                     case "docks":
                         {
-                            docks.Capacity = int.Parse(dataLine);
+                            docks.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
@@ -95,21 +100,29 @@ namespace TS_SE_Tool.Save.Items
 
                     case "count_per_dock":
                         {
-                            count_per_dock.Capacity = int.Parse(dataLine);
+                            count_per_dock.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                             break;
                         }
 
                     case var s when s.StartsWith("count_per_dock["):
                         {
-                            count_per_dock.Add(int.Parse(dataLine));
+                            count_per_dock.Add(SaveNumber.Parse(dataLine));
                             break;
                         }
-                    }
+                    
+                     default:
+                         {
+                             // [fallback]
+                             UnidentifiedLines.Add(currentLine);
+                             break;
+                         }
+                }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -138,6 +151,9 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < count_per_dock.Count; i++)
                 returnSB.AppendLine(" count_per_dock[" + i + "]: " + count_per_dock[i].ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

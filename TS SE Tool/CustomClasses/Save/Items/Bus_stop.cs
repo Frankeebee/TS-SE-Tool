@@ -37,6 +37,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -50,7 +55,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "lines_offer":
                             {
-                                lines_offer.Capacity = int.Parse(dataLine);
+                                lines_offer.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -59,12 +64,20 @@ namespace TS_SE_Tool.Save.Items
                                 lines_offer.Add(dataLine);
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -76,13 +89,16 @@ namespace TS_SE_Tool.Save.Items
             StringBuilder returnSB = new StringBuilder();
 
             returnSB.AppendLine("bus_stop : " + _nameless + " {");
-            
+
             returnSB.AppendLine(" discovered: " + discovered.ToString().ToLower());
 
             returnSB.AppendLine(" lines_offer: " + lines_offer.Count);
             for (int i = 0; i < lines_offer.Count; i++)
                 returnSB.AppendLine(" lines_offer[" + i + "]: " + lines_offer[i]);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

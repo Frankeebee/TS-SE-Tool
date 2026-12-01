@@ -23,43 +23,45 @@ using System.IO;
 
 using TS_SE_Tool.Utilities;
 using TS_SE_Tool.Save.DataFormat;
+using TS_SE_Tool.Save.Items;
 
 namespace TS_SE_Tool
 {
-    public class SaveFileInfoData
+    class SaveFileInfoData : SiiNBlockCore
     {
         private string SaveContainerNameless { get; set; } = "";
 
         //Data
-        internal SCS_String Name { get; set; } = "";     //Save name
+        internal SCS_String Name { get; set; } = "";
 
-        public uint Time { get; set; } = 0;      //IngameTime
-        public uint FileTime { get; set; } = 0;
-        public ushort Version { get; set; } = 0;
+        public SaveNumber Time { get; set; } = 0;
+        public SaveNumber FileTime { get; set; } = 0;
+        public SaveNumber Version { get; set; } = 0;
 
         //Info 
-        private byte InfoVersion { get; set; } = 0;
-        private uint InfoPlayersExperience { get; set; } = 0;
-        private ushort InfoUnlockedRecruitments { get; set; } = 0;
-        private ushort InfoUnlockedDealers { get; set; } = 0;
-        private ushort InfoVisitedCities { get; set; } = 0;
-        private long InfoMoneyAccount { get; set; } = 0;
+        private SaveNumber InfoVersion { get; set; } = 0;
+        private SaveNumber InfoPlayersExperience { get; set; } = 0;
+        private SaveNumber InfoUnlockedRecruitments { get; set; } = 0;
+        private SaveNumber InfoUnlockedDealers { get; set; } = 0;
+        private SaveNumber InfoVisitedCities { get; set; } = 0;
+        private SaveNumber InfoMoneyAccount { get; set; } = 0;
         private SCS_Float InfoExploredRatio { get; set; } = 0.0F;
 
         //
         internal List<Dependency> Dependencies { get; set; } = new List<Dependency>();
 
-        //====
-        Dictionary<string, string> unsortedDataDictionary = new Dictionary<string, string>();
+        //
+        internal bool isEdited { get; set; } = false;
+
+        int unsortedOrder = 0;
+
+        Dictionary<int, List<string>> unsortedDataDict = new Dictionary<int, List<string>>();
 
         //Methods
-
         public void ProcessData(string[] _fileLines)
         {
             string currentLine = "";
             string tagLine = "", dataLine = "";
-
-            byte exitLoopMarker = 2;
 
             for (int lineNumber = 0; lineNumber < _fileLines.Length; lineNumber++)
             {
@@ -77,181 +79,209 @@ namespace TS_SE_Tool
                     tagLine = currentLine.Trim();
                     dataLine = "";
                 }
-
-                switch (tagLine)
+                try
                 {
-                    case "SiiNunit":
+                    switch (tagLine)
+                    {
+                        case "SiiNunit":
+                            {
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
+                                break;
+                            }
+                        case "":
+                        case "{":
+                            {
+                                break;
+                            }
+                        case "}":
+                            {
+                                unsortedOrder++;
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
+                                break;
+                            }
 
-                    case "":
-                        {
-                            break;
-                        }
+                        case "save_container":
+                            {
+                                unsortedOrder++;
+                                unsortedDataDict.Add(unsortedOrder, new List<string>());
 
-                    case "{":
-                        {
-                            break;
-                        }
+                                SaveContainerNameless = dataLine.Split(new char[] { '{' })[0].Trim();
+                                break;
+                            }
 
-                    case "}":
-                        {
-                            --exitLoopMarker;
+                        case "name":
+                            {
+                                Name = dataLine;
+                                break;
+                            }
 
-                            if (exitLoopMarker <= 0)
-                                goto endOfProcessData;
+                        case "time":
+                            {
+                                Time = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                            break;
-                        }
+                        case "file_time":
+                            {
+                                FileTime = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "save_container":
-                        {
-                            SaveContainerNameless = dataLine.Split(new char[] { '{' })[0].Trim();
-                            break;
-                        }
+                        case "version":
+                            {
+                                Version = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "name":
-                        {
-                            Name = dataLine;
-                            break;
-                        }
+                        case "dependencies":
+                            {
+                                Dependencies.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                break;
+                            }
 
-                    case "time":
-                        {
-                            Time = uint.Parse(dataLine);
-                            break;
-                        }
+                        case var s when s.StartsWith("dependencies["):
+                            {
+                                Dependencies.Add(new Dependency(dataLine));
+                                break;
+                            }
 
-                    case "file_time":
-                        {
-                            FileTime = uint.Parse(dataLine);
-                            break;
-                        }
+                        case "info_version":
+                            {
+                                InfoVersion = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "version":
-                        {
-                            Version = ushort.Parse(dataLine);
-                            break;
-                        }
+                        case "info_players_experience":
+                            {
+                                InfoPlayersExperience = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "dependencies":
-                        {
-                            Dependencies.Capacity = int.Parse(dataLine);
-                            break;
-                        }
+                        case "info_unlocked_recruitments":
+                            {
+                                InfoUnlockedRecruitments = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case var s when s.StartsWith("dependencies["):
-                        {
-                            Dependencies.Add(new Dependency(dataLine));
-                            break;
-                        }
+                        case "info_unlocked_dealers":
+                            {
+                                InfoUnlockedDealers = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "info_version":
-                        {
-                            InfoVersion = byte.Parse(dataLine);
-                            break;
-                        }
+                        case "info_visited_cities":
+                            {
+                                InfoVisitedCities = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "info_players_experience":
-                        {
-                            InfoPlayersExperience = uint.Parse(dataLine);
-                            break;
-                        }
+                        case "info_money_account":
+                            {
+                                InfoMoneyAccount = SaveNumber.Parse(dataLine);
+                                break;
+                            }
 
-                    case "info_unlocked_recruitments":
-                        {
-                            InfoUnlockedRecruitments = ushort.Parse(dataLine);
-                            break;
-                        }
+                        case "info_explored_ratio":
+                            {
+                                InfoExploredRatio = NumericUtilities.HexFloatToSingleFloat(dataLine);
+                                break;
+                            }
 
-                    case "info_unlocked_dealers":
-                        {
-                            InfoUnlockedDealers = ushort.Parse(dataLine);
-                            break;
-                        }
+                        default:
+                            {
+                                unsortedDataDict[unsortedOrder].Add(currentLine);
 
-                    case "info_visited_cities":
-                        {
-                            InfoVisitedCities = ushort.Parse(dataLine);
-                            break;
-                        }
-
-                    case "info_money_account":
-                        {
-                            InfoMoneyAccount = long.Parse(dataLine);
-                            break;
-                        }
-
-                    case "info_explored_ratio":
-                        {
-                            InfoExploredRatio = NumericUtilities.HexFloatToSingleFloat(dataLine);
-                            break;
-                        }
-
-                    default:
-                        {
-                            unsortedDataDictionary.Add(tagLine, dataLine);
-                            break;
-                        }
+                                IO_Utilities.InfoLogWriter(WriteErrorMsg(tagLine, dataLine));
+                                break;
+                            }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    PreserveRawLine(currentLine);
+                    if (unsortedDataDict.ContainsKey(unsortedOrder))
+                        unsortedDataDict[unsortedOrder].Add(currentLine);
+                    IO_Utilities.ErrorLogWriter(WriteErrorMsg(ex.Message, tagLine, dataLine));
+                    continue;
                 }
 
             }
-
-            endOfProcessData:;
         }
 
-        public string GetDataText()
+        public string PrintOut()
         {
+            int unsortedOrder = 0;
+
             bool InfoExist55 = false;
             if (Version >= 55 && this.InfoVersion > 0)
                 InfoExist55 = true;
 
             StringBuilder sbResult = new StringBuilder();
+            void writeField(string tag, object value)
+            {
+                if (!IsRawPreserved(tag))
+                    sbResult.AppendLine(" " + tag + ": " + value);
+            }
+
 
             sbResult.AppendLine("SiiNunit");
             sbResult.AppendLine("{");
 
+            writeUnsortedLines();
+
             sbResult.AppendLine("save_container : " + SaveContainerNameless + " {");
-            sbResult.AppendLine(" name: " + Name);
-            sbResult.AppendLine(" time: " + Time.ToString());
-            sbResult.AppendLine(" file_time: " + FileTime.ToString());
-            sbResult.AppendLine(" version: " + Version.ToString());
+            writeField("name", Name);
+            writeField("time", Time.ToString());
+            writeField("file_time", FileTime.ToString());
+            writeField("version", Version.ToString());
 
             if (InfoExist55)
-                sbResult.AppendLine(" info_version: " + this.InfoVersion.ToString());
+                writeField("info_version", this.InfoVersion.ToString());
 
-            sbResult.AppendLine(" dependencies: " + Dependencies.Count);
+            writeField("dependencies", Dependencies.Count);
             for (int i = 0; i < Dependencies.Count; i++)
                 sbResult.AppendLine(" dependencies[" + i + "]: " + Dependencies[i].Raw.ToString());
 
             if (InfoExist55)
             {
-                sbResult.AppendLine(" info_players_experience: " + InfoPlayersExperience.ToString());
-                sbResult.AppendLine(" info_unlocked_recruitments: " + InfoUnlockedRecruitments.ToString());
-                sbResult.AppendLine(" info_unlocked_dealers: " + InfoUnlockedDealers.ToString());
-                sbResult.AppendLine(" info_visited_cities: " + InfoVisitedCities.ToString());
-                sbResult.AppendLine(" info_money_account: " + InfoMoneyAccount.ToString());
-                sbResult.AppendLine(" info_explored_ratio: " + InfoExploredRatio.ToString());
+                writeField("info_players_experience", InfoPlayersExperience.ToString());
+                writeField("info_unlocked_recruitments", InfoUnlockedRecruitments.ToString());
+                writeField("info_unlocked_dealers", InfoUnlockedDealers.ToString());
+                writeField("info_visited_cities", InfoVisitedCities.ToString());
+                writeField("info_money_account", InfoMoneyAccount.ToString());
+                writeField("info_explored_ratio", InfoExploredRatio.ToString());
             }
 
-            //Add lines with unsorted data
-            if (unsortedDataDictionary.Count > 0)
-            {
-                foreach (KeyValuePair<string, string> record in unsortedDataDictionary)
-                {
-                    sbResult.AppendLine(" " + record.Key + ": " + record.Value);
-                }
-            }
-            //===
+            writeUnsortedLines();
 
             sbResult.AppendLine("}");
+
+            writeUnsortedLines();
+
+            string rawLines = WriteUnidentifiedLines();
+            if (!string.IsNullOrEmpty(rawLines)) sbResult.AppendLine(rawLines);
+
             sbResult.AppendLine();
             sbResult.Append("}");
 
             return sbResult.ToString();
+
+            //=== Help methods
+
+            void writeUnsortedLines()
+            {
+                if (unsortedDataDict[unsortedOrder].Count > 0)
+                {
+                    foreach (string line in unsortedDataDict[unsortedOrder])
+                        sbResult.AppendLine(line);
+                }
+                unsortedOrder++;
+            }
         }
 
         public void WriteToStream(StreamWriter _streamWriter)
         {
-            _streamWriter.Write(GetDataText());
+            _streamWriter.Write(PrintOut());
         }
 
     }

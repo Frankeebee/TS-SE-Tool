@@ -15,6 +15,20 @@ namespace TS_SE_Tool.Save.Items
         #region variables
         internal string hq_city { get; set; } = "";
 
+        //v1.62 player vehicles
+        //The driven vehicle is the one player.assigned_vehicles names, and its type is written
+        //to player.assigned_vehicles_mode / my_vehicles_mode ("truck", "car" or "bus").
+        //assigned_truck / my_truck below stay "null" in 1.62 saves even while a truck is driven
+        //(verified on the ATS / ETS2 1.62 save samples), they are kept so pre-1.62 savefiles
+        //still read and write the way they used to.
+        internal string my_vehicles_mode { get; set; } = "";
+
+        internal List<string> my_vehicles { get; set; } = new List<string>();
+
+        internal string assigned_vehicles_mode { get; set; } = "";
+
+        internal string assigned_vehicles { get; set; } = "null";
+
         internal List<string> trailers { get; set; } = new List<string>();
 
         internal List<string> trailer_utilization_logs { get; set; } = new List<string>();
@@ -25,11 +39,11 @@ namespace TS_SE_Tool.Save.Items
 
         internal string my_truck { get; set; } = "";
 
-        internal Vector_3f_4f my_truck_placement { get; set; } = new Vector_3f_4f();
+        internal SCS_Placement my_truck_placement { get; set; } = new SCS_Placement();
 
         internal bool my_truck_placement_valid { get; set; } = false;
 
-        internal Vector_3f_4f my_trailer_placement { get; set; } = new Vector_3f_4f();
+        internal SCS_Placement my_trailer_placement { get; set; } = new SCS_Placement();
 
         internal SCS_Float my_slave_trailer_placements { get; set; } = 0;
 
@@ -43,17 +57,18 @@ namespace TS_SE_Tool.Save.Items
 
         internal bool assigned_trailer_connected { get; set; } = false;
 
-        internal Vector_3f_4f truck_placement { get; set; } = new Vector_3f_4f();
+        internal SCS_Placement truck_placement { get; set; } = new SCS_Placement();
 
-        internal Vector_3f_4f trailer_placement { get; set; } = new Vector_3f_4f();
+        internal SCS_Placement trailer_placement { get; set; } = new SCS_Placement();
 
         internal SCS_Float slave_trailer_placements { get; set; } = 0;
 
         internal bool schedule_transfer_to_hq { get; set; } = false;
+        internal bool schedule_quick_travel { get; set; } = false;
 
-        internal int flags { get; set; } = 0;
+        internal SaveNumber flags { get; set; } = 0;
 
-        internal int gas_pump_money_debt { get; set; } = 0;
+        internal SaveNumber gas_pump_money_debt { get; set; } = 0;
 
         internal string current_job { get; set; } = "";
 
@@ -61,11 +76,11 @@ namespace TS_SE_Tool.Save.Items
 
         internal string selected_job { get; set; } = "";
 
-        internal int driving_time { get; set; } = 0;
+        internal SaveNumber driving_time { get; set; } = 0;
 
-        internal int sleeping_count { get; set; } = 0;
+        internal SaveNumber sleeping_count { get; set; } = 0;
 
-        internal int free_roam_distance { get; set; } = 0;
+        internal SaveNumber free_roam_distance { get; set; } = 0;
 
         internal SCS_Float discovary_distance { get; set; } = 0;
 
@@ -77,9 +92,17 @@ namespace TS_SE_Tool.Save.Items
 
         internal List<string> drivers { get; set; } = new List<string>();
 
-        internal List<int> driver_readiness_timer { get; set; } = new List<int>();
+        internal List<SaveNumber> driver_readiness_timer { get; set; } = new List<SaveNumber>();
 
         internal List<bool> driver_quit_warned { get; set; } = new List<bool>();
+
+        //v1.49
+
+        internal List<SaveNumber> driver_flags { get; set; } = new List<SaveNumber>();
+
+        internal List<SaveNumber> driver_undrivable_truck_timers { get; set; } = new List<SaveNumber>();
+
+        //v1.49
 
         #endregion
         internal Player()
@@ -108,6 +131,8 @@ namespace TS_SE_Tool.Save.Items
                     switch (tagLine)
                     {
                         case "":
+                        case "player":
+                        case "}":
                             {
                                 break;
                             }
@@ -118,9 +143,39 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "my_vehicles_mode":
+                            {
+                                my_vehicles_mode = dataLine;
+                                break;
+                            }
+
+                        case "my_vehicles":
+                            {
+                                my_vehicles.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                break;
+                            }
+
+                        case var s when s.StartsWith("my_vehicles["):
+                            {
+                                my_vehicles.Add(dataLine);
+                                break;
+                            }
+
+                        case "assigned_vehicles_mode":
+                            {
+                                assigned_vehicles_mode = dataLine;
+                                break;
+                            }
+
+                        case "assigned_vehicles":
+                            {
+                                assigned_vehicles = dataLine;
+                                break;
+                            }
+
                         case "trailers":
                             {
-                                trailers.Capacity = int.Parse(dataLine);
+                                trailers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -132,7 +187,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "trailer_utilization_logs":
                             {
-                                trailer_utilization_logs.Capacity = int.Parse(dataLine);
+                                trailer_utilization_logs.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -144,7 +199,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "trailer_defs":
                             {
-                                trailer_defs.Capacity = int.Parse(dataLine);
+                                trailer_defs.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -168,7 +223,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "my_truck_placement":
                             {
-                                my_truck_placement = new Vector_3f_4f(dataLine);
+                                my_truck_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
@@ -180,7 +235,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "my_trailer_placement":
                             {
-                                my_trailer_placement = new Vector_3f_4f(dataLine);
+                                my_trailer_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
@@ -222,13 +277,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "truck_placement":
                             {
-                                truck_placement = new Vector_3f_4f(dataLine);
+                                truck_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
                         case "trailer_placement":
                             {
-                                trailer_placement = new Vector_3f_4f(dataLine);
+                                trailer_placement = new SCS_Placement(dataLine);
                                 break;
                             }
 
@@ -244,15 +299,21 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "schedule_quick_travel":
+                            {
+                                schedule_quick_travel = bool.Parse(dataLine);
+                                break;
+                            }
+
                         case "flags":
                             {
-                                flags = int.Parse(dataLine);
+                                flags = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "gas_pump_money_debt":
                             {
-                                gas_pump_money_debt = int.Parse(dataLine);
+                                gas_pump_money_debt = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -276,19 +337,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "driving_time":
                             {
-                                driving_time = int.Parse(dataLine);
+                                driving_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "sleeping_count":
                             {
-                                sleeping_count = int.Parse(dataLine);
+                                sleeping_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "free_roam_distance":
                             {
-                                free_roam_distance = int.Parse(dataLine);
+                                free_roam_distance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -300,7 +361,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "dismissed_drivers":
                             {
-                                dismissed_drivers.Capacity = int.Parse(dataLine);
+                                dismissed_drivers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -312,7 +373,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "trucks":
                             {
-                                trucks.Capacity = int.Parse(dataLine);
+                                trucks.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -324,7 +385,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "truck_profit_logs":
                             {
-                                truck_profit_logs.Capacity = int.Parse(dataLine);
+                                truck_profit_logs.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -336,7 +397,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "drivers":
                             {
-                                drivers.Capacity = int.Parse(dataLine);
+                                drivers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -348,19 +409,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "driver_readiness_timer":
                             {
-                                driver_readiness_timer.Capacity = int.Parse(dataLine);
+                                driver_readiness_timer.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("driver_readiness_timer["):
                             {
-                                driver_readiness_timer.Add(int.Parse(dataLine));
+                                driver_readiness_timer.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "driver_quit_warned":
                             {
-                                driver_quit_warned.Capacity = int.Parse(dataLine);
+                                driver_quit_warned.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -369,12 +430,48 @@ namespace TS_SE_Tool.Save.Items
                                 driver_quit_warned.Add(bool.Parse(dataLine));
                                 break;
                             }
+
+                        //v1.49
+
+                        case "driver_flags":
+                            {
+                                driver_flags.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                break;
+                            }
+
+                        case var s when s.StartsWith("driver_flags["):
+                            {
+                                driver_flags.Add(SaveNumber.Parse(dataLine));
+                                break;
+                            }
+
+                        case "driver_undrivable_truck_timers":
+                            {
+                                driver_undrivable_truck_timers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
+                                break;
+                            }
+
+                        case var s when s.StartsWith("driver_undrivable_truck_timers["):
+                            {
+                                driver_undrivable_truck_timers.Add(SaveNumber.Parse(dataLine));
+                                break;
+                            }
+
+                        //v1.49
+
+                        default:
+                            {
+                                // [fallback]
+                                UnidentifiedLines.Add(currentLine);
+                                break;
+                            }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    UnidentifiedLines.Add(currentLine);
+                    IO_Utilities.ErrorLogWriter(WriteErrorMsg(ex.Message, tagLine, dataLine));
+                    continue;   // [fix] do not abandon the rest of the block on one bad attribute
                 }
             }
         }
@@ -393,6 +490,15 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine("player : " + _nameless + " {");
 
             returnSB.AppendLine(" hq_city: " + hq_city);
+
+            //v1.62 player vehicles: the driven vehicle (= the current truck in a truck profile)
+            returnSB.AppendLine(" my_vehicles_mode: " + my_vehicles_mode);
+            returnSB.AppendLine(" my_vehicles: " + my_vehicles.Count);
+            for (int i = 0; i < my_vehicles.Count; i++)
+                returnSB.AppendLine(" my_vehicles[" + i + "]: " + my_vehicles[i]);
+
+            returnSB.AppendLine(" assigned_vehicles_mode: " + assigned_vehicles_mode);
+            returnSB.AppendLine(" assigned_vehicles: " + assigned_vehicles);
 
             returnSB.AppendLine(" trailers: " + trailers.Count);
             for (int i = 0; i < trailers.Count; i++)
@@ -421,6 +527,10 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" trailer_placement: " + trailer_placement.ToString());
             returnSB.AppendLine(" slave_trailer_placements: " + slave_trailer_placements.ToString());
             returnSB.AppendLine(" schedule_transfer_to_hq: " + schedule_transfer_to_hq.ToString().ToLower());
+
+            if (_version >= (byte)saveVTV.v147)
+                returnSB.AppendLine(" schedule_quick_travel: " + schedule_quick_travel.ToString().ToLower());
+
             returnSB.AppendLine(" flags: " + flags.ToString());
             returnSB.AppendLine(" gas_pump_money_debt: " + gas_pump_money_debt.ToString());
             returnSB.AppendLine(" current_job: " + current_job);
@@ -447,14 +557,31 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < drivers.Count; i++)
                 returnSB.AppendLine(" drivers[" + i + "]: " + drivers[i]);
 
+            if (_version >= 71)
+            {
+                returnSB.AppendLine(" driver_flags: " + driver_flags.Count);
+                for (int i = 0; i < driver_flags.Count; i++)
+                    returnSB.AppendLine(" driver_flags[" + i + "]: " + driver_flags[i].ToString());
+            }
+
             returnSB.AppendLine(" driver_readiness_timer: " + driver_readiness_timer.Count);
             for (int i = 0; i < driver_readiness_timer.Count; i++)
                 returnSB.AppendLine(" driver_readiness_timer[" + i + "]: " + driver_readiness_timer[i].ToString());
+
+            if (_version >= 71)
+            {
+                returnSB.AppendLine(" driver_undrivable_truck_timers: " + driver_undrivable_truck_timers.Count);
+                for (int i = 0; i < driver_undrivable_truck_timers.Count; i++)
+                    returnSB.AppendLine(" driver_undrivable_truck_timers[" + i + "]: " + driver_undrivable_truck_timers[i].ToString());
+            }
 
             returnSB.AppendLine(" driver_quit_warned: " + driver_quit_warned.Count);
             for (int i = 0; i < driver_quit_warned.Count; i++)
                 returnSB.AppendLine(" driver_quit_warned[" + i + "]: " + driver_quit_warned[i].ToString().ToLower());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

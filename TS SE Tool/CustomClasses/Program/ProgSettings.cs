@@ -25,6 +25,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TS_SE_Tool.Utilities;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     class ProgSettings
@@ -55,7 +56,6 @@ namespace TS_SE_Tool
         public string   CurrencyMesATS  { get; set; } = "USD";
 
         public DateTime LastUpdateCheck { get; set; } = DateTime.Now;
-
         public Dictionary<string, List<string>> CustomPaths { get; set; } = new Dictionary<string, List<string>>();
 
         public void LoadConfigFromFile()
@@ -89,13 +89,13 @@ namespace TS_SE_Tool
 
                         case "JobPickupTime":
                             {
-                                JobPickupTime = short.Parse(data);
+                                JobPickupTime = SaveNumber.Parse(data).ClampToInt16();
                                 break;
                             }
 
                         case "LoopEvery":
                             {
-                                LoopEvery = byte.Parse(data);
+                                LoopEvery = SaveNumber.Parse(data).ClampToByte();
                                 break;
                             }
 
@@ -107,7 +107,7 @@ namespace TS_SE_Tool
 
                         case "TimeMultiplier":
                             {
-                                TimeMultiplier = short.Parse(data);
+                                if (!double.TryParse(data, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsedMultiplier)) parsedMultiplier = 1.0; TimeMultiplier = parsedMultiplier;
 
                                 if (TimeMultiplier > 7.0)
                                 {
@@ -173,7 +173,7 @@ namespace TS_SE_Tool
 
                         case "LastUpdateCheck":
                             {
-                                LastUpdateCheck = DateTime.FromFileTimeUtc(long.Parse(data)).ToLocalTime();
+                                if (long.TryParse(data, out long fileTime) && fileTime >= 0 && fileTime <= DateTime.MaxValue.ToFileTimeUtc()) LastUpdateCheck = DateTime.FromFileTimeUtc(fileTime).ToLocalTime();
                                 break;
                             }
 

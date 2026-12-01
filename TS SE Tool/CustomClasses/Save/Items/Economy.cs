@@ -25,44 +25,49 @@ namespace TS_SE_Tool.Save.Items
         internal string mail_ctrl { get; set; } = "";
         internal string oversize_offer_ctrl { get; set; } = "";
 
-        internal uint game_time { get; set; } = 0;
+        internal SaveNumber game_time { get; set; } = 0;
 
         internal SCS_Float game_time_secs { get; set; } = 0;
 
-        internal int game_time_initial { get; set; } = 0;
-        internal int achievements_added { get; set; } = 0;
+        internal SaveNumber game_time_initial { get; set; } = 0;
+        internal SaveNumber achievements_added { get; set; } = 0;
 
         internal bool new_game { get; set; } = false;
 
-        internal int total_distance { get; set; } = 0;
-        internal uint experience_points { get; set; } = 0;
+        internal SaveNumber total_distance { get; set; } = 0;
+        internal SaveNumber experience_points { get; set; } = 0;
 
-        internal byte adr { get; set; } = 0;
-        internal byte long_dist { get; set; } = 0;
-        internal byte heavy { get; set; } = 0;
-        internal byte fragile { get; set; } = 0;
-        internal byte urgent { get; set; } = 0;
-        internal byte mechanical { get; set; } = 0;
+        internal SaveNumber adr { get; set; } = 0;
+        internal SaveNumber long_dist { get; set; } = 0;
+        internal SaveNumber heavy { get; set; } = 0;
+        internal SaveNumber fragile { get; set; } = 0;
+        internal SaveNumber urgent { get; set; } = 0;
+        internal SaveNumber mechanical { get; set; } = 0;
 
-        internal byte[] _playerSkills { get; set; } = new byte[6] { 0, 0, 0, 0, 0, 0 };
+        internal SaveNumber[] _playerSkills { get; set; } = new SaveNumber[6] { 0, 0, 0, 0, 0, 0 };
 
         internal List<SCS_Color> user_colors = new List<SCS_Color>();
 
         internal string delivery_log { get; set; } = "";
         internal string ferry_log { get; set; } = "";
+        internal string police_offence_log { get; set; } = "";
 
-        internal int stored_camera_mode { get; set; } = 0;
-        internal int stored_actor_state { get; set; } = 0;
-        internal int stored_high_beam_style { get; set; } = 0;
+        internal SaveNumber stored_camera_mode { get; set; } = 0;
+        internal SaveNumber stored_actor_state { get; set; } = 0;
+        internal SaveNumber stored_high_beam_style { get; set; } = 0;
 
-        internal Vector_2f stored_actor_windows_state { get; set; } = new Vector_2f();
+        internal SCS_Float_2 stored_actor_windows_state { get; set; } = new SCS_Float_2();
 
-        internal int stored_actor_wiper_mode { get; set; } = 0;
-        internal int stored_actor_retarder { get; set; } = 0;
-        internal int stored_display_mode { get; set; } = 0;
-        internal int stored_dashboard_map_mode { get; set; } = 0;
-        internal int stored_world_map_zoom { get; set; } = 0;
-        internal int stored_online_job_id { get; set; } = 0;
+        internal SaveNumber stored_actor_wiper_mode { get; set; } = 0;
+        internal SaveNumber stored_actor_retarder { get; set; } = 0;
+        internal SaveNumber stored_display_mode { get; set; } = 0;
+
+        internal SaveNumber stored_display_mode_on_dashboard { get; set; } = 0;
+        internal SaveNumber stored_display_mode_on_gps { get; set; } = 0;
+
+        internal SaveNumber stored_dashboard_map_mode { get; set; } = 0;
+        internal SaveNumber stored_world_map_zoom { get; set; } = 0;
+        internal SaveNumber stored_online_job_id { get; set; } = 0;
 
         internal List<string> stored_online_gps_behind { get; set; } = new List<string>();
         internal List<string> stored_online_gps_ahead { get; set; } = new List<string>();
@@ -74,16 +79,16 @@ namespace TS_SE_Tool.Save.Items
 
         internal string police_ctrl { get; set; } = "";
 
-        internal int stored_map_state { get; set; } = 0;
-        internal int stored_gas_pump_money { get; set; } = 0;
+        internal SaveNumber stored_map_state { get; set; } = 0;
+        internal SaveNumber stored_gas_pump_money { get; set; } = 0;
 
         internal SCS_Float stored_weather_change_timer { get; set; } = 0;
 
-        internal int stored_current_weather { get; set; } = 0;
+        internal SaveNumber stored_current_weather { get; set; } = 0;
 
         internal SCS_Float stored_rain_wetness { get; set; } = 0;
 
-        internal int time_zone { get; set; } = 0;
+        internal SaveNumber time_zone { get; set; } = 0;
 
         internal string time_zone_name { get; set; } = "";
 
@@ -103,62 +108,62 @@ namespace TS_SE_Tool.Save.Items
 
         internal Vector_3i stored_start_tollgate_pos { get; set; } = new Vector_3i();
 
-        internal int stored_tutorial_state { get; set; } = 0;
+        internal SaveNumber stored_tutorial_state { get; set; } = 0;
 
         internal List<string> stored_map_actions { get; set; } = new List<string>();
 
-        internal int clean_distance_counter { get; set; } = 0;
-        internal int clean_distance_max { get; set; } = 0;
-        internal int no_cargo_damage_distance_counter { get; set; } = 0;
-        internal int no_cargo_damage_distance_max { get; set; } = 0;
-        internal int no_violation_distance_counter { get; set; } = 0;
-        internal int no_violation_distance_max { get; set; } = 0;
-        internal int total_real_time { get; set; } = 0;
+        internal SaveNumber clean_distance_counter { get; set; } = 0;
+        internal SaveNumber clean_distance_max { get; set; } = 0;
+        internal SaveNumber no_cargo_damage_distance_counter { get; set; } = 0;
+        internal SaveNumber no_cargo_damage_distance_max { get; set; } = 0;
+        internal SaveNumber no_violation_distance_counter { get; set; } = 0;
+        internal SaveNumber no_violation_distance_max { get; set; } = 0;
+        internal SaveNumber total_real_time { get; set; } = 0;
 
         internal SCS_Float real_time_seconds { get; set; } = 0;
 
         internal List<string> visited_cities { get; set; } = new List<string>();
-        internal List<int> visited_cities_count { get; set; } = new List<int>();
+        internal List<SaveNumber> visited_cities_count { get; set; } = new List<SaveNumber>();
 
         internal string last_visited_city { get; set; } = "";
 
-        internal List<UInt64> discovered_cutscene_items { get; set; } = new List<UInt64>();
-        internal List<int> discovered_cutscene_items_states { get; set; } = new List<int>();
+        internal List<SaveNumber> discovered_cutscene_items { get; set; } = new List<SaveNumber>();
+        internal List<SaveNumber> discovered_cutscene_items_states { get; set; } = new List<SaveNumber>();
 
         internal List<string> unlocked_dealers { get; set; } = new List<string>();
         internal List<string> unlocked_recruitments { get; set; } = new List<string>();
 
-        internal int total_screeshot_count { get; set; } = 0;
-        internal int undamaged_cargo_row { get; set; } = 0;
-        internal int service_visit_count { get; set; } = 0;
+        internal SaveNumber total_screeshot_count { get; set; } = 0;
+        internal SaveNumber undamaged_cargo_row { get; set; } = 0;
+        internal SaveNumber service_visit_count { get; set; } = 0;
 
-        internal Vector_3f last_service_pos { get; set; } = new Vector_3f();
+        internal SCS_Float_3 last_service_pos { get; set; } = new SCS_Float_3();
 
-        internal int gas_station_visit_count { get; set; } = 0;
+        internal SaveNumber gas_station_visit_count { get; set; } = 0;
 
-        internal Vector_3f last_gas_station_pos { get; set; } = new Vector_3f();
+        internal SCS_Float_3 last_gas_station_pos { get; set; } = new SCS_Float_3();
 
-        internal int emergency_call_count { get; set; } = 0;
-        internal int ai_crash_count { get; set; } = 0;
-        internal int truck_color_change_count { get; set; } = 0;
-        internal int red_light_fine_count { get; set; } = 0;
-        internal int cancelled_job_count { get; set; } = 0;
-        internal int total_fuel_litres { get; set; } = 0;
-        internal int total_fuel_price { get; set; } = 0;
+        internal SaveNumber emergency_call_count { get; set; } = 0;
+        internal SaveNumber ai_crash_count { get; set; } = 0;
+        internal SaveNumber truck_color_change_count { get; set; } = 0;
+        internal SaveNumber red_light_fine_count { get; set; } = 0;
+        internal SaveNumber cancelled_job_count { get; set; } = 0;
+        internal SaveNumber total_fuel_litres { get; set; } = 0;
+        internal SaveNumber total_fuel_price { get; set; } = 0;
 
         internal List<string> transported_cargo_types { get; set; } = new List<string>();
 
-        internal int achieved_feats { get; set; } = 0;
-        internal int discovered_roads { get; set; } = 0;
+        internal SaveNumber achieved_feats { get; set; } = 0;
+        internal SaveNumber discovered_roads { get; set; } = 0;
 
-        internal List<UInt64> discovered_items { get; set; } = new List<UInt64>();
+        internal List<SaveNumber> discovered_items { get; set; } = new List<SaveNumber>();
 
         internal List<string> drivers_offer { get; set; } = new List<string>();
 
         internal string freelance_truck_offer { get; set; } = "";
 
-        internal int trucks_bought_online { get; set; } = 0;
-        internal int special_cargo_timer { get; set; } = 0;
+        internal SaveNumber trucks_bought_online { get; set; } = 0;
+        internal SaveNumber special_cargo_timer { get; set; } = 0;
 
         internal List<string> screen_access_list { get; set; } = new List<string>();
         internal List<string> driver_pool { get; set; } = new List<string>();
@@ -167,22 +172,28 @@ namespace TS_SE_Tool.Save.Items
 
         internal bool company_jobs_invitation_sent { get; set; } = false;
 
-        internal UInt64 company_check_hash { get; set; } = 0;
+        internal SaveNumber company_check_hash { get; set; } = 0;
 
-        internal List<int> relations { get; set; } = new List<int>();
+        internal List<SaveNumber> relations { get; set; } = new List<SaveNumber>();
 
         internal List<string> bus_stops { get; set; } = new List<string>();
 
         internal string bus_job_log { get; set; } = "";
 
-        internal int bus_experience_points { get; set; } = 0;
-        internal int bus_total_distance { get; set; } = 0;
-        internal int bus_finished_job_count { get; set; } = 0;
-        internal int bus_cancelled_job_count { get; set; } = 0;
-        internal int bus_total_passengers { get; set; } = 0;
-        internal int bus_total_stops { get; set; } = 0;
-        internal int bus_game_time { get; set; } = 0;
-        internal int bus_playing_time { get; set; } = 0;
+        internal SaveNumber bus_experience_points { get; set; } = 0;
+        internal SaveNumber bus_total_distance { get; set; } = 0;
+        internal SaveNumber bus_finished_job_count { get; set; } = 0;
+        internal SaveNumber bus_cancelled_job_count { get; set; } = 0;
+        internal SaveNumber bus_total_passengers { get; set; } = 0;
+        internal SaveNumber bus_total_stops { get; set; } = 0;
+        internal SaveNumber bus_game_time { get; set; } = 0;
+        internal SaveNumber bus_playing_time { get; set; } = 0;
+
+        //v1.49
+
+        internal string used_vehicle_assortment { get; set; } = "";
+
+        //v1.49
 
         #endregion
 
@@ -213,6 +224,8 @@ namespace TS_SE_Tool.Save.Items
                     switch (tagLine)
                     {
                         case "":
+                        case "economy":
+                        case "}":
                             {
                                 break;
                             }
@@ -231,7 +244,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "companies":
                             {
-                                companies.Capacity = int.Parse(dataLine);
+                                companies.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -243,7 +256,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "garages":
                             {
-                                garages.Capacity = int.Parse(dataLine);
+                                garages.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -255,7 +268,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "garage_ignore_list":
                             {
-                                garage_ignore_list.Capacity = int.Parse(dataLine);
+                                garage_ignore_list.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -291,7 +304,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "game_time":
                             {
-                                game_time = uint.Parse(dataLine);
+                                game_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -303,13 +316,14 @@ namespace TS_SE_Tool.Save.Items
 
                         case "game_time_initial":
                             {
-                                game_time_initial = int.Parse(dataLine);
+                                // nil, sentinel values and arbitrarily large integers are all kept verbatim.
+                                game_time_initial = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "achievements_added":
                             {
-                                achievements_added = int.Parse(dataLine);
+                                achievements_added = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -321,55 +335,55 @@ namespace TS_SE_Tool.Save.Items
 
                         case "total_distance":
                             {
-                                total_distance = int.Parse(dataLine);
+                                total_distance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "experience_points":
                             {
-                                experience_points = uint.Parse(dataLine);
+                                experience_points = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "adr":
                             {
-                                adr = byte.Parse(dataLine);
+                                adr = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "long_dist":
                             {
-                                long_dist = byte.Parse(dataLine);
+                                long_dist = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "heavy":
                             {
-                                heavy = byte.Parse(dataLine);
+                                heavy = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "fragile":
                             {
-                                fragile = byte.Parse(dataLine);
+                                fragile = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "urgent":
                             {
-                                urgent = byte.Parse(dataLine);
+                                urgent = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "mechanical":
                             {
-                                mechanical = byte.Parse(dataLine);
+                                mechanical = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "user_colors":
                             {
-                                user_colors.Capacity = int.Parse(dataLine);
+                                user_colors.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -391,69 +405,87 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "police_offence_log":
+                            {
+                                police_offence_log = dataLine;
+                                break;
+                            }
+
                         case "stored_camera_mode":
                             {
-                                stored_camera_mode = int.Parse(dataLine);
+                                stored_camera_mode = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_actor_state":
                             {
-                                stored_actor_state = int.Parse(dataLine);
+                                stored_actor_state = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_high_beam_style":
                             {
-                                stored_high_beam_style = int.Parse(dataLine);
+                                stored_high_beam_style = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_actor_windows_state":
                             {
-                                stored_actor_windows_state = new Vector_2f(dataLine);
+                                stored_actor_windows_state = new SCS_Float_2(dataLine);
                                 break;
                             }
 
                         case "stored_actor_wiper_mode":
                             {
-                                stored_actor_wiper_mode = int.Parse(dataLine);
+                                stored_actor_wiper_mode = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_actor_retarder":
                             {
-                                stored_actor_retarder = int.Parse(dataLine);
+                                stored_actor_retarder = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_display_mode":
                             {
-                                stored_display_mode = int.Parse(dataLine);
+                                stored_display_mode = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "stored_display_mode_on_dashboard":
+                            {
+                                stored_display_mode_on_dashboard = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "stored_display_mode_on_gps":
+                            {
+                                stored_display_mode_on_gps = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_dashboard_map_mode":
                             {
-                                stored_dashboard_map_mode = int.Parse(dataLine);
+                                stored_dashboard_map_mode = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_world_map_zoom":
                             {
-                                stored_world_map_zoom = int.Parse(dataLine);
+                                stored_world_map_zoom = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_online_job_id":
                             {
-                                stored_online_job_id = int.Parse(dataLine);
+                                stored_online_job_id = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_online_gps_behind":
                             {
-                                stored_online_gps_behind.Capacity = int.Parse(dataLine);
+                                stored_online_gps_behind.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -465,7 +497,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_online_gps_ahead":
                             {
-                                stored_online_gps_ahead.Capacity = int.Parse(dataLine);
+                                stored_online_gps_ahead.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -477,7 +509,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_online_gps_behind_waypoints":
                             {
-                                stored_online_gps_behind_waypoints.Capacity = int.Parse(dataLine);
+                                stored_online_gps_behind_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -489,7 +521,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_online_gps_ahead_waypoints":
                             {
-                                stored_online_gps_ahead_waypoints.Capacity = int.Parse(dataLine);
+                                stored_online_gps_ahead_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -501,7 +533,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_online_gps_avoid_waypoints":
                             {
-                                stored_online_gps_avoid_waypoints.Capacity = int.Parse(dataLine);
+                                stored_online_gps_avoid_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -525,13 +557,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_map_state":
                             {
-                                stored_map_state = int.Parse(dataLine);
+                                stored_map_state = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_gas_pump_money":
                             {
-                                stored_gas_pump_money = int.Parse(dataLine);
+                                stored_gas_pump_money = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -543,7 +575,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_current_weather":
                             {
-                                stored_current_weather = int.Parse(dataLine);
+                                stored_current_weather = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -555,7 +587,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "time_zone":
                             {
-                                time_zone = int.Parse(dataLine);
+                                time_zone = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -597,7 +629,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_gps_behind":
                             {
-                                stored_gps_behind.Capacity = int.Parse(dataLine);
+                                stored_gps_behind.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -609,7 +641,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_gps_ahead":
                             {
-                                stored_gps_ahead.Capacity = int.Parse(dataLine);
+                                stored_gps_ahead.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -621,7 +653,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_gps_behind_waypoints":
                             {
-                                stored_gps_behind_waypoints.Capacity = int.Parse(dataLine);
+                                stored_gps_behind_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -633,7 +665,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_gps_ahead_waypoints":
                             {
-                                stored_gps_ahead_waypoints.Capacity = int.Parse(dataLine);
+                                stored_gps_ahead_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -645,7 +677,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_gps_avoid_waypoints":
                             {
-                                stored_gps_avoid_waypoints.Capacity = int.Parse(dataLine);
+                                stored_gps_avoid_waypoints.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -663,13 +695,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_tutorial_state":
                             {
-                                stored_tutorial_state = int.Parse(dataLine);
+                                stored_tutorial_state = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "stored_map_actions":
                             {
-                                stored_map_actions.Capacity = int.Parse(dataLine);
+                                stored_map_actions.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -681,43 +713,43 @@ namespace TS_SE_Tool.Save.Items
 
                         case "clean_distance_counter":
                             {
-                                clean_distance_counter = int.Parse(dataLine);
+                                clean_distance_counter = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "clean_distance_max":
                             {
-                                clean_distance_max = int.Parse(dataLine);
+                                clean_distance_max = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "no_cargo_damage_distance_counter":
                             {
-                                no_cargo_damage_distance_counter = int.Parse(dataLine);
+                                no_cargo_damage_distance_counter = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "no_cargo_damage_distance_max":
                             {
-                                no_cargo_damage_distance_max = int.Parse(dataLine);
+                                no_cargo_damage_distance_max = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "no_violation_distance_counter":
                             {
-                                no_violation_distance_counter = int.Parse(dataLine);
+                                no_violation_distance_counter = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "no_violation_distance_max":
                             {
-                                no_violation_distance_max = int.Parse(dataLine);
+                                no_violation_distance_max = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "total_real_time":
                             {
-                                total_real_time = int.Parse(dataLine);
+                                total_real_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -729,7 +761,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "visited_cities":
                             {
-                                visited_cities.Capacity = int.Parse(dataLine);
+                                visited_cities.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -741,13 +773,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "visited_cities_count":
                             {
-                                visited_cities_count.Capacity = int.Parse(dataLine);
+                                visited_cities_count.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("visited_cities_count["):
                             {
-                                visited_cities_count.Add(int.Parse(dataLine));
+                                visited_cities_count.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
@@ -759,31 +791,31 @@ namespace TS_SE_Tool.Save.Items
 
                         case "discovered_cutscene_items":
                             {
-                                discovered_cutscene_items.Capacity = int.Parse(dataLine);
+                                discovered_cutscene_items.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("discovered_cutscene_items["):
                             {
-                                discovered_cutscene_items.Add(UInt64.Parse(dataLine));
+                                discovered_cutscene_items.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "discovered_cutscene_items_states":
                             {
-                                discovered_cutscene_items_states.Capacity = int.Parse(dataLine);
+                                discovered_cutscene_items_states.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("discovered_cutscene_items_states["):
                             {
-                                discovered_cutscene_items_states.Add(int.Parse(dataLine));
+                                discovered_cutscene_items_states.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "unlocked_dealers":
                             {
-                                unlocked_dealers.Capacity = int.Parse(dataLine);
+                                unlocked_dealers.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -795,7 +827,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "unlocked_recruitments":
                             {
-                                unlocked_recruitments.Capacity = int.Parse(dataLine);
+                                unlocked_recruitments.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -807,85 +839,85 @@ namespace TS_SE_Tool.Save.Items
 
                         case "total_screeshot_count":
                             {
-                                total_screeshot_count = int.Parse(dataLine);
+                                total_screeshot_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "undamaged_cargo_row":
                             {
-                                undamaged_cargo_row = int.Parse(dataLine);
+                                undamaged_cargo_row = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "service_visit_count":
                             {
-                                service_visit_count = int.Parse(dataLine);
+                                service_visit_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "last_service_pos":
                             {
-                                last_service_pos = new Vector_3f(dataLine);
+                                last_service_pos = new SCS_Float_3(dataLine);
                                 break;
                             }
 
                         case "gas_station_visit_count":
                             {
-                                gas_station_visit_count = int.Parse(dataLine);
+                                gas_station_visit_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "last_gas_station_pos":
                             {
-                                last_gas_station_pos = new Vector_3f(dataLine);
+                                last_gas_station_pos = new SCS_Float_3(dataLine);
                                 break;
                             }
 
                         case "emergency_call_count":
                             {
-                                emergency_call_count = int.Parse(dataLine);
+                                emergency_call_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "ai_crash_count":
                             {
-                                ai_crash_count = int.Parse(dataLine);
+                                ai_crash_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "truck_color_change_count":
                             {
-                                truck_color_change_count = int.Parse(dataLine);
+                                truck_color_change_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "red_light_fine_count":
                             {
-                                red_light_fine_count = int.Parse(dataLine);
+                                red_light_fine_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "cancelled_job_count":
                             {
-                                cancelled_job_count = int.Parse(dataLine);
+                                cancelled_job_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "total_fuel_litres":
                             {
-                                total_fuel_litres = int.Parse(dataLine);
+                                total_fuel_litres = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "total_fuel_price":
                             {
-                                total_fuel_price = int.Parse(dataLine);
+                                total_fuel_price = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "transported_cargo_types":
                             {
-                                transported_cargo_types.Capacity = int.Parse(dataLine);
+                                transported_cargo_types.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -897,31 +929,31 @@ namespace TS_SE_Tool.Save.Items
 
                         case "achieved_feats":
                             {
-                                achieved_feats = int.Parse(dataLine);
+                                achieved_feats = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "discovered_roads":
                             {
-                                discovered_roads = int.Parse(dataLine);
+                                discovered_roads = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "discovered_items":
                             {
-                                discovered_items.Capacity = int.Parse(dataLine);
+                                discovered_items.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("discovered_items["):
                             {
-                                discovered_items.Add(UInt64.Parse(dataLine));
+                                discovered_items.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "drivers_offer":
                             {
-                                drivers_offer.Capacity = int.Parse(dataLine);
+                                drivers_offer.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -939,19 +971,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "trucks_bought_online":
                             {
-                                trucks_bought_online = int.Parse(dataLine);
+                                trucks_bought_online = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "special_cargo_timer":
                             {
-                                special_cargo_timer = int.Parse(dataLine);
+                                special_cargo_timer = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "screen_access_list":
                             {
-                                screen_access_list.Capacity = int.Parse(dataLine);
+                                screen_access_list.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -963,7 +995,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "driver_pool":
                             {
-                                driver_pool.Capacity = int.Parse(dataLine);
+                                driver_pool.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -987,25 +1019,25 @@ namespace TS_SE_Tool.Save.Items
 
                         case "company_check_hash":
                             {
-                                company_check_hash = UInt64.Parse(dataLine);
+                                company_check_hash = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "relations":
                             {
-                                relations.Capacity = int.Parse(dataLine);
+                                relations.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
                         case var s when s.StartsWith("relations["):
                             {
-                                relations.Add(int.Parse(dataLine));
+                                relations.Add(SaveNumber.Parse(dataLine));
                                 break;
                             }
 
                         case "bus_stops":
                             {
-                                bus_stops.Capacity = int.Parse(dataLine);
+                                bus_stops.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -1023,58 +1055,77 @@ namespace TS_SE_Tool.Save.Items
 
                         case "bus_experience_points":
                             {
-                                bus_experience_points = int.Parse(dataLine);
+                                bus_experience_points = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_total_distance":
                             {
-                                bus_total_distance = int.Parse(dataLine);
+                                bus_total_distance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_finished_job_count":
                             {
-                                bus_finished_job_count = int.Parse(dataLine);
+                                bus_finished_job_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_cancelled_job_count":
                             {
-                                bus_cancelled_job_count = int.Parse(dataLine);
+                                bus_cancelled_job_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_total_passengers":
                             {
-                                bus_total_passengers = int.Parse(dataLine);
+                                bus_total_passengers = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_total_stops":
                             {
-                                bus_total_stops = int.Parse(dataLine);
+                                bus_total_stops = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_game_time":
                             {
-                                bus_game_time = int.Parse(dataLine);
+                                bus_game_time = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "bus_playing_time":
                             {
-                                bus_playing_time = int.Parse(dataLine);
+                                bus_playing_time = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        //v1.49
+
+                        case "used_vehicle_assortment":
+                            {
+                                used_vehicle_assortment = dataLine;
+                                break;
+                            }
+
+                        //v1.49
+
+                        default:
+                            {
+                                // [fallback]
+                                UnidentifiedLines.Add(currentLine);
                                 break;
                             }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    UnidentifiedLines.Add(currentLine);
+                    IO_Utilities.ErrorLogWriter(WriteErrorMsg(ex.Message, tagLine, dataLine));
+                    continue;   // [fix] do not abandon the rest of the block on one bad attribute
                 }
+
                 //Populate helping variables
                 setPlayerSkillsArray();
             }
@@ -1146,6 +1197,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" delivery_log: " + delivery_log);
             returnSB.AppendLine(" ferry_log: " + ferry_log);
 
+            if (_version >= (byte)saveVTV.v147)
+                returnSB.AppendLine(" police_offence_log: " + police_offence_log);
+
             returnSB.AppendLine(" stored_camera_mode: " + stored_camera_mode.ToString());
             returnSB.AppendLine(" stored_actor_state: " + stored_actor_state.ToString());
             returnSB.AppendLine(" stored_high_beam_style: " + stored_high_beam_style.ToString());
@@ -1153,7 +1207,15 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" stored_actor_wiper_mode: " + stored_actor_wiper_mode.ToString());
             returnSB.AppendLine(" stored_actor_retarder: " + stored_actor_retarder.ToString());
 
-            returnSB.AppendLine(" stored_display_mode: " + stored_display_mode.ToString());
+            if (_version < (byte)saveVTV.v146)
+                returnSB.AppendLine(" stored_display_mode: " + stored_display_mode.ToString());
+
+            if (_version >= (byte)saveVTV.v146)
+            {
+                returnSB.AppendLine(" stored_display_mode_on_dashboard: " + stored_display_mode_on_dashboard.ToString());
+                returnSB.AppendLine(" stored_display_mode_on_gps: " + stored_display_mode_on_gps.ToString());
+            }
+
             returnSB.AppendLine(" stored_dashboard_map_mode: " + stored_dashboard_map_mode.ToString());
             returnSB.AppendLine(" stored_world_map_zoom: " + stored_world_map_zoom.ToString());
 
@@ -1302,6 +1364,11 @@ namespace TS_SE_Tool.Save.Items
             for (int i = 0; i < drivers_offer.Count; i++)
                 returnSB.AppendLine(" drivers_offer[" + i + "]: " + drivers_offer[i]);
 
+            if (_version >= 71)
+            {
+                returnSB.AppendLine(" used_vehicle_assortment: " + used_vehicle_assortment);
+            }
+
             returnSB.AppendLine(" freelance_truck_offer: " + freelance_truck_offer);
 
             returnSB.AppendLine(" trucks_bought_online: " + trucks_bought_online.ToString());
@@ -1344,6 +1411,9 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" bus_game_time: " + bus_game_time.ToString());
             returnSB.AppendLine(" bus_playing_time: " + bus_playing_time.ToString());
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();
@@ -1356,7 +1426,7 @@ namespace TS_SE_Tool.Save.Items
         //Methods Support
         internal void setPlayerSkillsArray()
         {
-            _playerSkills = new byte[6] { adr, long_dist, heavy, fragile, urgent, mechanical};
+            _playerSkills = new SaveNumber[6] { adr, long_dist, heavy, fragile, urgent, mechanical};
         }
 
         internal void getPlayerSkillsFromArray()
@@ -1369,58 +1439,270 @@ namespace TS_SE_Tool.Save.Items
             mechanical = _playerSkills[5];
         }
 
+        /// <summary>
+        /// Highest level the in-game ladder describes. A level exactly at the cap is still a
+        /// normal level and keeps being written; levels strictly above it are extrapolated for
+        /// display only and never written back to the save (setPlayerExp returns early). The UI
+        /// uses the same "> 150" boundary when it hides the next-level threshold, so the two
+        /// never disagree at 150.
+        /// </summary>
+        private const int MaxSupportedLevel = 150;
+
+        /// <summary>
+        /// How far past a level's start line the written XP sits (1 = the first XP of the level).
+        /// Writing the exact boundary leaves the game's level counter ambiguous, so a profile
+        /// edited up from level 0 can still be read as level N-1 and receive no skill point.
+        /// </summary>
+        private const int PlayerLevelEntryOffsetXp = 1;
+
         internal int[] getPlayerLvl()
         {
-            int currentLvl = 0, lvlThreshhold = 0, 
-                finalThreshhold = Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
+            int currentLvl = 0;
+            SaveNumber threshold = 0;
+            int finalThreshold = Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
 
             foreach (int lvlstep in Globals.PlayerLevelUps)
             {
-                lvlThreshhold += lvlstep;
+                SaveNumber nextThreshold = threshold + lvlstep;
 
-                if (experience_points < lvlThreshhold)
-                    return new int[] { currentLvl, lvlThreshhold };
-                else
-                    currentLvl++;
+                if (experience_points < nextThreshold)
+                    return new int[] { currentLvl, nextThreshold.ClampToInt32() };
+
+                threshold = nextThreshold;
+                currentLvl++;
             }
 
-            do
+            // Past the end of the table every level costs the same as the last step.
+            // threshold now holds the start of currentLvl, so the level is the number of
+            // whole steps that fit inside the remaining XP (not +1: an exact step boundary
+            // is the start of the next level, never one level above it).
+            if (finalThreshold > 0 && threshold <= experience_points)
             {
-                lvlThreshhold += finalThreshhold;
+                System.Numerics.BigInteger remaining = experience_points.Value - threshold.Value;
+                System.Numerics.BigInteger steps = remaining / finalThreshold;
+                System.Numerics.BigInteger room = int.MaxValue - currentLvl;
 
-                if (experience_points < lvlThreshhold)
-                    return new int[] { currentLvl, lvlThreshhold };
-                else
-                    currentLvl++;
+                if (steps >= room)
+                    return new int[] { int.MaxValue, int.MaxValue };
 
-            } while (true);
+                currentLvl += (int)steps;
+                threshold += (SaveNumber)(steps * finalThreshold);
+
+                long nextThreshold = threshold.ClampToInt64() + finalThreshold;
+
+                return new int[]
+                {
+                    currentLvl,
+                    nextThreshold > int.MaxValue ? int.MaxValue : (int)nextThreshold
+                };
+            }
+
+            return new int[] { currentLvl, threshold.ClampToInt32() };
         }
 
-        internal void setPlayerExp(int _plLvl)
+internal void setPlayerExp(int _plLvl)
         {
-            uint experience = 0;
+            // Level N is written as the first XP that belongs to it (level 0 = 0 XP, level 1 =
+            // first step + PlayerLevelEntryOffsetXp). The ladder puts a level's start exactly on
+            // the boundary value, but that value is ambiguous for the game's level counter: a
+            // counter that only advances once XP passes the threshold still reads level N-1 there
+            // and hands out no skill point, which is why a profile edited up from level 0 could
+            // not spend anything. One XP inside the level reads as level N under either rule, and
+            // the editor still shows exactly the level that was requested.
+            int ladderLen = Globals.PlayerLevelUps.Length;
+            int lastStep = Globals.PlayerLevelUps[ladderLen - 1];
+
+            // The ladder cannot describe anything above the in-game cap (level 150). A save whose
+            // XP already maps past 150 keeps its original value, so the editor never downgrades a
+            // player who is beyond the built-in ladder.
+            if (getPlayerLvl()[0] > MaxSupportedLevel)
+                return;
+
+            SaveNumber experience = 0;
 
             if (_plLvl < 0)
                 _plLvl = 0;
 
-            if (_plLvl > 150)
-                _plLvl = 150;
+            if (_plLvl > MaxSupportedLevel)
+                _plLvl = MaxSupportedLevel;
 
-            for (int i = 0; i < _plLvl; i++)
+for (int i = 0; i < _plLvl; i++)
             {
-                if (i < Globals.PlayerLevelUps.Length)
-                    experience += (uint)Globals.PlayerLevelUps[i];
+                if (i < ladderLen)
+                    experience += Globals.PlayerLevelUps[i];
                 else
-                    experience += (uint)Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
+                    experience += lastStep;
             }
 
-            if (_plLvl < Globals.PlayerLevelUps.Length)
-                experience += (uint)Globals.PlayerLevelUps[_plLvl] - 1;
-            else
-                experience += (uint)Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1] - 1;
+// Land one XP inside the level instead of on its boundary (see the note above).
+            if (_plLvl > 0)
+                experience += PlayerLevelEntryOffsetXp;
 
             experience_points = experience;
+
+            // XP alone is not enough for the edited level to hand out its skill points: while the
+            // profile still lists "screen.skills" the game treats the skill screen as already
+            // opened and shows the new level without granting anything to spend. A save made after
+            // an in-game level-up has no such entry. See ClearSkillScreenAccess.
+            ClearSkillScreenAccess();
         }
 
+        /// <summary>
+        /// 检查技能菜单是否仍处于"已解锁/已访问"状态（存档里还残留 screen.skills）。
+        /// </summary>
+        /// <remarks>
+        /// 本段注释保留中文，避免翻译造成误会。
+        /// 解决方案来自哔哩哔哩UP主：I64I，原视频 BV号：1ezVEeKE9D。
+        /// 存档里只要还有 screen.skills，游戏就认为技能界面已经打开过，
+        /// 即使工具把等级改高也不会发放可分配的技能点；把它清掉后游戏会重新结算。
+        /// 保存时先用这个方法判断，只有"未解锁/仍有残留"才执行一次清理。
+        /*
+        1. 打开存档文件找到代码screen.skills
+        2. 删除这一行screen_access_list[?]: "screen.skills"
+        3. screen_access_list: 这里的值减去1
+        4. 把 screen_access_list: 下面的中括号按部就班排好序
+        */
+        /// </remarks>
+        internal bool IsSkillScreenAccessLocked()
+        {
+            if (screen_access_list != null &&
+                screen_access_list.Any(x => (x ?? "").Trim().Trim('"') == "screen.skills"))
+                return true;
+
+            return HasRawScreenEntry("screen_visit_list", "screen.skills");
+        }
+
+        /// <summary>
+        /// 检查未建模的原始列表里是否含有指定值（如 screen_visit_list 中的 screen.skills）。
+        /// </summary>
+        private bool HasRawScreenEntry(string _listName, string _value)
+        {
+            if (UnidentifiedLines == null || UnidentifiedLines.Count == 0)
+                return false;
+
+            string headerPrefix = _listName + ":";
+            string itemPrefix = _listName + "[";
+
+            for (int start = 0; start < UnidentifiedLines.Count; start++)
+            {
+                if (!(UnidentifiedLines[start] ?? "").Trim().StartsWith(headerPrefix))
+                    continue;
+
+                for (int i = start + 1; i < UnidentifiedLines.Count; i++)
+                {
+                    string line = (UnidentifiedLines[i] ?? "").Trim();
+
+                    if (!line.StartsWith(itemPrefix))
+                        break;
+
+                    int separator = line.IndexOf("]:", StringComparison.Ordinal);
+                    string value = separator >= 0 ? line.Substring(separator + 2).Trim() : "";
+
+                    if (value.Trim('"') == _value)
+                        return true;
+                }
+
+                return false;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Removes the "screen.skills" entry from <see cref="screen_access_list"/>.
+        /// </summary>
+        /// <remarks>
+        /// 本段注释保留中文，避免翻译造成误会。
+        /// 解决方案来自哔哩哔哩UP主：I64I，原视频 BV号：1ezVEeKE9D。
+        /// 具体操作（对应附录）：
+        ///   1. 打开存档文件找到代码 screen.skills；
+        ///   2. 删除这一行 screen_access_list[?]: "screen.skills"；
+        ///   3. screen_access_list: 这里的值减去 1；
+        ///   4. 把 screen_access_list: 下面的中括号按部就班排好序。
+        /// 本方法同时处理 screen_visit_list（它不在类型化模型里，走 UnidentifiedLines 原样回写）。
+        /// 数量与下标由 PrintOut 从 List.Count 重新生成，因此删除后自动完成减一与重排。
+        /// </remarks>
+        internal int ClearSkillScreenAccess()
+        {
+            return RemoveScreenEntry(screen_access_list) + RemoveRawScreenEntry("screen_visit_list");
+        }
+
+        /// <summary>
+        /// Removes the "screen.skills" entry from a list that is not part of the typed model.
+        /// </summary>
+        /// <remarks>
+        /// <c>screen_visit_list</c> is parsed into <see cref="SiiNBlockCore.UnidentifiedLines"/> and
+        /// re-emitted verbatim, so its entry has to be filtered there. The header count and the
+        /// <c>[i]</c> indexes are rebuilt so the block stays consistent.
+        /// </remarks>
+        private int RemoveRawScreenEntry(string _listName)
+        {
+            if (UnidentifiedLines == null || UnidentifiedLines.Count == 0)
+                return 0;
+
+            string headerPrefix = _listName + ":";
+            string itemPrefix = _listName + "[";
+
+            for (int start = 0; start < UnidentifiedLines.Count; start++)
+            {
+                if (!(UnidentifiedLines[start] ?? "").Trim().StartsWith(headerPrefix))
+                    continue;
+
+                int end = start + 1;
+
+                while (end < UnidentifiedLines.Count &&
+                       (UnidentifiedLines[end] ?? "").Trim().StartsWith(itemPrefix))
+                    end++;
+
+                List<string> values = new List<string>();
+                int removed = 0;
+
+                for (int i = start + 1; i < end; i++)
+                {
+                    string line = (UnidentifiedLines[i] ?? "").Trim();
+                    int separator = line.IndexOf("]:", StringComparison.Ordinal);
+                    string value = separator >= 0 ? line.Substring(separator + 2).Trim() : "";
+
+                    if (value.Trim('"') == "screen.skills")
+                        removed++;
+                    else
+                        values.Add(value);
+                }
+
+                List<string> rebuilt = new List<string>();
+                rebuilt.Add(" " + _listName + ": " + values.Count.ToString());
+
+                for (int i = 0; i < values.Count; i++)
+                    rebuilt.Add(" " + _listName + "[" + i.ToString() + "]: " + values[i]);
+
+                UnidentifiedLines.RemoveRange(start, end - start);
+                UnidentifiedLines.InsertRange(start, rebuilt);
+
+                return removed;
+            }
+
+            return 0;
+        }
+
+        private static int RemoveScreenEntry(List<string> _list)
+        {
+            if (_list == null)
+                return 0;
+
+            int removed = 0;
+
+            for (int i = _list.Count - 1; i >= 0; i--)
+            {
+                string entry = (_list[i] ?? "").Trim().Trim('"');
+
+                if (entry == "screen.skills")
+                {
+                    _list.RemoveAt(i);
+                    removed++;
+                }
+            }
+
+            return removed;
+        }
     }
 }

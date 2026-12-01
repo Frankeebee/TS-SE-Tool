@@ -11,40 +11,40 @@ namespace TS_SE_Tool.Save.Items
     class Driver_AI : SiiNBlockCore
     {
         #region variables
-        internal byte adr { get; set; } = 0;
-        internal byte long_dist { get; set; } = 0;
-        internal byte heavy { get; set; } = 0;
-        internal byte fragile { get; set; } = 0;
-        internal byte urgent { get; set; } = 0;
-        internal byte mechanical { get; set; } = 0;
+        internal SaveNumber adr { get; set; } = 0;
+        internal SaveNumber long_dist { get; set; } = 0;
+        internal SaveNumber heavy { get; set; } = 0;
+        internal SaveNumber fragile { get; set; } = 0;
+        internal SaveNumber urgent { get; set; } = 0;
+        internal SaveNumber mechanical { get; set; } = 0;
 
-        internal string hometown { get; set; } = "";
-        internal string current_city { get; set; } = "";
+        internal SCS_String hometown { get; set; } = "";
+        internal SCS_String current_city { get; set; } = "";
 
-        internal uint state { get; set; } = 0;
-        internal int on_duty_timer { get; set; } = 0;
-        internal int extra_maintenance { get; set; } = 0;
+        internal SaveNumber state { get; set; } = 0;
+        internal SaveNumber on_duty_timer { get; set; } = 0;
+        internal SaveNumber extra_maintenance { get; set; } = 0;
 
         internal string driver_job { get; set; } = "";
 
-        internal int experience_points { get; set; } = 0;
-        internal int training_policy { get; set; } = 0;
+        internal SaveNumber experience_points { get; set; } = 0;
+        internal SaveNumber training_policy { get; set; } = 0;
 
         internal string adopted_truck { get; set; } = "";
         internal string assigned_truck { get; set; } = "";
 
         internal SCS_Float assigned_truck_efficiency { get; set; } = 0;
-        internal int assigned_truck_axle_count { get; set; } = 0;
+        internal SaveNumber assigned_truck_axle_count { get; set; } = 0;
         internal SCS_Float assigned_truck_mass { get; set; } = 0;
 
         internal SCS_Float slot_truck_efficiency { get; set; } = 0;
-        internal int slot_truck_axle_count { get; set; } = 0;
+        internal SaveNumber slot_truck_axle_count { get; set; } = 0;
         internal SCS_Float slot_truck_mass { get; set; } = 0;
 
         internal string adopted_trailer { get; set; } = "";
         internal string assigned_trailer { get; set; } = "";
 
-        internal string old_hometown { get; set; } = "";
+        internal SCS_String old_hometown { get; set; } = "";
 
         internal string profit_log { get; set; } = "";
 
@@ -75,6 +75,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -82,37 +87,37 @@ namespace TS_SE_Tool.Save.Items
 
                         case "adr":
                             {
-                                adr = byte.Parse(dataLine);
+                                adr = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "long_dist":
                             {
-                                long_dist = byte.Parse(dataLine);
+                                long_dist = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "heavy":
                             {
-                                heavy = byte.Parse(dataLine);
+                                heavy = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "fragile":
                             {
-                                fragile = byte.Parse(dataLine);
+                                fragile = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "urgent":
                             {
-                                urgent = byte.Parse(dataLine);
+                                urgent = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "mechanical":
                             {
-                                mechanical = byte.Parse(dataLine);
+                                mechanical = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -130,19 +135,19 @@ namespace TS_SE_Tool.Save.Items
 
                         case "state":
                             {
-                                state = uint.Parse(dataLine);
+                                state = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "on_duty_timer":
                             {
-                                on_duty_timer = int.Parse(dataLine);
+                                on_duty_timer = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "extra_maintenance":
                             {
-                                extra_maintenance = int.Parse(dataLine);
+                                extra_maintenance = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -154,13 +159,13 @@ namespace TS_SE_Tool.Save.Items
 
                         case "experience_points":
                             {
-                                experience_points = int.Parse(dataLine);
+                                experience_points = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
                         case "training_policy":
                             {
-                                training_policy = int.Parse(dataLine);
+                                training_policy = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -184,7 +189,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "assigned_truck_axle_count":
                             {
-                                assigned_truck_axle_count = int.Parse(dataLine);
+                                assigned_truck_axle_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -202,7 +207,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "slot_truck_axle_count":
                             {
-                                slot_truck_axle_count = int.Parse(dataLine);
+                                slot_truck_axle_count = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -236,12 +241,20 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -250,6 +263,7 @@ namespace TS_SE_Tool.Save.Items
         {
             return PrintOut(_version, null);
         }
+
         internal string PrintOut(uint _version, string _nameless)
         {
             string returnString = "";
@@ -265,8 +279,8 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" urgent: " + urgent.ToString());
             returnSB.AppendLine(" mechanical: " + mechanical.ToString());
 
-            returnSB.AppendLine(" hometown: " + hometown);
-            returnSB.AppendLine(" current_city: " + current_city);
+            returnSB.AppendLine(" hometown: " + hometown.ToString());
+            returnSB.AppendLine(" current_city: " + current_city.ToString());
 
             returnSB.AppendLine(" state: " + state.ToString());
             returnSB.AppendLine(" on_duty_timer: " + on_duty_timer.ToString());
@@ -291,9 +305,12 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" adopted_trailer: " + adopted_trailer);
             returnSB.AppendLine(" assigned_trailer: " + assigned_trailer);
 
-            returnSB.AppendLine(" old_hometown: " + old_hometown);
+            returnSB.AppendLine(" old_hometown: " + old_hometown.ToString());
             returnSB.AppendLine(" profit_log: " + profit_log);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();
@@ -301,6 +318,35 @@ namespace TS_SE_Tool.Save.Items
             this.removeWritenBlock(_nameless);
 
             return returnString;
+        }
+
+        internal void SetForDriverPool()
+        {
+            hometown = "";
+            current_city = "";
+
+            state = 1;
+
+            on_duty_timer = 0;
+            extra_maintenance = 0;
+
+            training_policy = 0;
+
+            adopted_truck = "null";
+            assigned_truck = "null";
+
+            assigned_truck_efficiency = 1;
+            assigned_truck_axle_count = 2;
+            assigned_truck_mass = 10000;
+
+            slot_truck_efficiency = 1;
+            slot_truck_axle_count = 2;
+            slot_truck_mass = 10000;
+
+            adopted_trailer = "null";
+            assigned_truck = "null";
+
+            old_hometown = "";
         }
     }
 }

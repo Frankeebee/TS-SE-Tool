@@ -12,12 +12,12 @@ namespace TS_SE_Tool.Save.Items
     {
         internal SCS_String trailer { get; set; } = "";
 
-        internal int gross_trailer_weight_limit { get; set; } = 0;
+        internal SaveNumber gross_trailer_weight_limit { get; set; } = 0;
 
         internal SCS_Float chassis_mass { get; set; } = 0;
         internal SCS_Float body_mass { get; set; } = 0;
 
-        internal int axles { get; set; } = 0;
+        internal SaveNumber axles { get; set; } = 0;
 
         internal SCS_Float volume { get; set; } = 0;
 
@@ -59,6 +59,11 @@ namespace TS_SE_Tool.Save.Items
                 {
                     switch (tagLine)
                     {
+                        case "}":
+                            {
+                                break;
+                            }
+
                         case "":
                             {
                                 break;
@@ -72,7 +77,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "gross_trailer_weight_limit":
                             {
-                                gross_trailer_weight_limit = int.Parse(dataLine);
+                                gross_trailer_weight_limit = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -90,7 +95,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "axles":
                             {
-                                axles = int.Parse(dataLine);
+                                axles = SaveNumber.Parse(dataLine);
                                 break;
                             }
 
@@ -114,7 +119,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "country_validity":
                             {
-                                country_validity.Capacity = int.Parse(dataLine);
+                                country_validity.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -126,7 +131,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "mass_ratio":
                             {
-                                mass_ratio.Capacity = int.Parse(dataLine);
+                                mass_ratio.Capacity = SaveNumber.ParseCapacity(dataLine, this, currentLine);
                                 break;
                             }
 
@@ -147,12 +152,20 @@ namespace TS_SE_Tool.Save.Items
                                 source_name = dataLine;
                                 break;
                             }
+                    
+                         default:
+                             {
+                                 // [fallback]
+                                 UnidentifiedLines.Add(currentLine);
+                                 break;
+                             }
                     }
                 }
                 catch (Exception ex)
                 {
+                    UnidentifiedLines.Add(currentLine);
                     Utilities.IO_Utilities.ErrorLogWriter(ex.Message + Environment.NewLine + this.GetType().Name.ToLower() + " | " + tagLine + " = " + dataLine);
-                    break;
+                    continue;
                 }
             }
         }
@@ -191,6 +204,9 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" source_name: " + source_name);
 
+            // [fallback] append attributes that were not recognised on load
+            string unidentified = WriteUnidentifiedLines();
+            if (unidentified.Length > 0) returnSB.AppendLine(unidentified);
             returnSB.AppendLine("}");
 
             returnString = returnSB.ToString();

@@ -4,13 +4,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool.Save.DataFormat
 {
     class Vector_3i
     {
-        int X { get; set; } = 0;
-        int Y { get; set; } = 0;
-        int Z { get; set; } = 0;
+        SaveNumber X { get; set; } = 0;
+        SaveNumber Y { get; set; } = 0;
+        SaveNumber Z { get; set; } = 0;
 
         internal Vector_3i()
         { }
@@ -19,9 +20,9 @@ namespace TS_SE_Tool.Save.DataFormat
         {
             string[] parts = _input.Split(new char[] { '(', ')', ';', ',' }, 4, StringSplitOptions.RemoveEmptyEntries);
 
-            X = int.Parse(parts[0].Trim());
-            Y = int.Parse(parts[1].Trim());
-            Z = int.Parse(parts[2].Trim());
+            X = SaveNumber.Parse(parts[0].Trim());
+            Y = SaveNumber.Parse(parts[1].Trim());
+            Z = SaveNumber.Parse(parts[2].Trim());
         }
 
         override public string ToString()

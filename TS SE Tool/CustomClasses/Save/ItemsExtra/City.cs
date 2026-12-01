@@ -18,6 +18,7 @@ using System.Linq;
 using System;
 using System.Windows.Forms;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     class City
@@ -63,7 +64,7 @@ namespace TS_SE_Tool
                 val.JobsOffers = _jobsoffer;
         }
 
-        public void UpdateCompanyCargoSeeds(string _companyName, uint[] _cargoSeeds)
+        public void UpdateCompanyCargoSeeds(string _companyName, SaveNumber[] _cargoSeeds)
         {
             Company val = Companies.First(x => x.CompanyName == _companyName);
 

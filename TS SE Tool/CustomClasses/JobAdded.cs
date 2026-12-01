@@ -19,6 +19,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     internal class JobAdded
@@ -28,20 +29,22 @@ namespace TS_SE_Tool
         public string DestinationCity { get; set; }
         public string DestinationCompany { get; set; }
         public string Cargo { get; set; }
-        public int Urgency { get; set; }
-        public int Type { get; set; }
-        public int Distance { get; set; }
-        public int Ferrytime { get; set; }
-        public int Ferryprice { get; set; }
-        public int UnitsCount { get; set; }
-        public uint ExpirationTime { get; set; }
+        public SaveNumber Urgency { get; set; }
+        public SaveNumber Type { get; set; }
+        public SaveNumber Distance { get; set; }
+        public SaveNumber Ferrytime { get; set; }
+        public SaveNumber Ferryprice { get; set; }
+        public SaveNumber UnitsCount { get; set; }
+        public SaveNumber ExpirationTime { get; set; }
         public string CompanyTruck { get; set; }
         public string TrailerVariant { get; set; }
         public string TrailerDefinition { get; set; }
 
+        public bool realDistance { get; set; }
 
-        public JobAdded(string _SourceCity, string _SourceCompany, string _DestinationCity, string _DestinationCompany, string _Cargo, int _Urgency, int _Type, 
-            int _UnitsCount, int _Distance, int _Ferrytime, int _Ferryprice, uint _ExpirationTime, string _CompanyTruck, string _TrailerVariant, string _TrailerDefinition)
+
+        public JobAdded(string _SourceCity, string _SourceCompany, string _DestinationCity, string _DestinationCompany, string _Cargo, SaveNumber _Urgency, SaveNumber _Type, SaveNumber _UnitsCount, 
+                        SaveNumber _Distance, SaveNumber _Ferrytime, SaveNumber _Ferryprice, SaveNumber _ExpirationTime, string _CompanyTruck, string _TrailerVariant, string _TrailerDefinition, bool _realDistance)
         {
             SourceCity = _SourceCity;
             SourceCompany = _SourceCompany;
@@ -58,6 +61,7 @@ namespace TS_SE_Tool
             CompanyTruck = _CompanyTruck;
             TrailerVariant = _TrailerVariant;
             TrailerDefinition = _TrailerDefinition;
+            realDistance = _realDistance;
         }
 
     }

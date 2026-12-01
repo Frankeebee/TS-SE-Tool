@@ -26,6 +26,7 @@ using System.Globalization;
 using System.IO;
 using TGASharpLib;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     public partial class FormConvoyControlPositions : Form
@@ -368,7 +369,7 @@ namespace TS_SE_Tool
                                 string[] infoSii = MainForm.NewDecodeFile(BaseSave + @"\info.sii");
 
                                 //Prepare data
-                                uint tDT = Utilities.DateTimeUtilities.DateTimeToUnixTimeStamp(DateTime.UtcNow.ToLocalTime());
+                                long tDT = Utilities.DateTimeUtilities.DateTimeToUnixTimeStamp(DateTime.UtcNow.ToLocalTime());
 
                                 SaveFileInfoData infoData = new SaveFileInfoData();
                                 infoData.ProcessData(infoSii);
@@ -406,8 +407,7 @@ namespace TS_SE_Tool
 
                                 if (!checkBoxCustomThumbnail.Checked)
                                 {
-                                    string[] imgpaths = new string[] { "img\\" + MainForm.GameType + "\\autosave.dds" };
-                                    newbmp = new Bitmap(MainForm.ExtImgLoader(imgpaths, 256, 128, 0, 0)[0]);
+                                    newbmp = new Bitmap(Utilities.Graphics_TSSET.ddsImgLoader("img\\" + MainForm.GameType + "\\autosave.dds", 256, 128).images[0]);
                                 }
                                 else if (checkBoxCustomThumbnail.Checked && Thumbnails.Length != 0)
                                 {
@@ -441,7 +441,8 @@ namespace TS_SE_Tool
                                             line++;
                                             writer.Write("\r\n" + " trailer_placement: (0, 0, 0) (1; 0, 0, 0)");
                                             line++;
-                                            int slave_trailers = int.Parse(tempSavefileInMemory[line].Split(new char[] { ' ' })[2]);
+                                            int slave_trailers = SaveNumber.Parse(tempSavefileInMemory[line].Split(new char[] { ' ' })[2]).ClampToInt32();
+                                            if (slave_trailers > 10000) slave_trailers = 0;
                                             writer.Write("\r\n" + tempSavefileInMemory[line]);
                                             if (slave_trailers > 0)
                                             {

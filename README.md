@@ -1,38 +1,97 @@
-# TS SET
-Truck Simulator Save Editor Tool
+# TS-SE Tool ETS2/ATS - 1.62
 
-## Description
-Small tool for editing save files of Euro Truck Simulator 2 and American Truck Simulator.
+> ⚠️ **版本状态**：本构建版本当前处于**测试阶段**，请务必提前备份游戏存档，避免测试过程中的数据异常导致存档损坏。
+>
+> 🔧 **项目说明**：本项目基于 TS-SE-Tool（[LIPtoH/TS-SE-Tool](https://github.com/LIPtoH/TS-SE-Tool)，Apache License 2.0）派生，原上游已停止维护且不受理 PR，本仓库为其衍生分支，由 Frankeebee 独立维护并持续更新。
 
-## OS
-Windows x64
+---
 
-### Dependence
-.NET Framework 4.7.2
+## 📁 目录结构
 
-## You can:
-* add Custom paths for save files.
-* edit Local and Steam save files.
-* edit Player level and skill.
-* edit and share saved User Colors for truck and trailer.
-* edit amount of Money on account.
-* visit Cities and be able to grab cargo from discovered cities.
-* buy and\or upgrade Garages.
-* repair and\or refuel your Truck.
-* Share truck paint job.
-* repair Trailer.
-* create custom jobs for Freight market.
-* make basic edits to Cargo market.
-* share Truck position.
-* share GPS paths.
-* share Multiple Truck positions as one Convoy Control pack.
+本仓库 `master` 分支包含两个独立项目，共用一个解决方案 `TS SE Tools.sln` 与 `packages/`：
 
-## Short term goals:
-* finish sharing functions for truck parts.
-* add editing and share functions for trailers.
- 
+| 目录 | 说明 | 版本 |
+|---|---|---|
+| `TS SE Tool/` | 卡车版（ETS2 / ATS 卡车存档） | 0.3.11.4 |
+| `TS SE Tool bus car/` | 客车、小车版 | 0.1.0.0 |
 
-## Long term goals:
-* add the ability to creat jobs for Cargo market (have couple ideas)
-* get map data from game\game generated files.
-* scan mods for data (trucks, cargo...)
+> 两个项目共用 `packages/` 中的 NuGet 依赖。运行时请分别编译或打开对应项目，产物为不同的 exe。
+
+---
+
+## ❌ 暂不规划实现以下功能（后续按需迭代）
+
+- （1）ATS：地图集相关处理
+- （2）ETS2 and ATS：车辆编辑器
+- （3）ETS2 and ATS：驾驶员"解雇/雇佣"功能
+
+## ✨ 核心功能特性
+
+### （1）1.62 版本存档专项处理
+
+针对 **ETS2、ATS** 游戏 1.62 版本的卡车、客车（bus）、小车（car）存档兼容与正确处理，核心模块分别由 `TS SE Tool` 与 `TS SE Tool bus car` 两个项目实现。
+
+### （2）卡车技能图标与文案适配（1.62 版本对齐）
+
+针对中文语言文件的显示适配，通过**显示文本映射**机制，确保图标顺序、显示文案与游戏 1.62 版本内简体中文显示结果完全一致，不同游戏、不同操作角色的文案差异通过语言文件变体键区分：
+
+- 图标显示顺序按游戏内简体中文文本排序调整，与 1.62 版本一致，具体文本参考：
+  - 【欧卡2·玩家技能·卡车】：长途运输、贵重货物、易碎货物、加急运输、环保驾驶、危险货物
+  - 【欧卡2·司机技能·卡车】：长途运输、贵重货物、易碎货物、加急运输、经济驾驶、危险品
+  - 【美卡·玩家技能·卡车】：长途运输、贵重货物、易碎货物、加急运输、节油驾驶、危险货物
+  - 【美卡·司机技能·卡车】：长途运输、贵重货物、易碎货物、加急运输、经济驾驶、危险货物
+
+### （3）未解锁技能菜单自动修复
+
+解决工具升级等级后，游戏内技能点无法发放的问题：
+
+> 本段解决方案来自**哔哩哔哩UP主：I64I**，原视频 BV号：**1ezVEeKE9D**
+> 为避免翻译造成误会，代码中的对应注释保留中文。
+
+---
+
+## 🚀 功能说明
+
+### 功能 1：TS SE Tool 0.3.11.0 开源源码兼容分支
+
+本仓库为 TS SE Tool 0.3.11.0 开源源码的 1.62 分支，基于原版工具逻辑进行针对性优化，优先保障 1.62 版本存档处理正确性，部分原有功能可沿用原版工具的逻辑。
+
+### 功能 2：客车、小车模式专项支持
+
+在继承原版工具能力的基础上，新增客车（bus）、小车（car）模式的部分支持，覆盖对应模式的存档编辑、技能配置、任务编辑等基础操作。
+
+### 功能 3：1.62 版本技能系统适配
+
+- 实现 1.62 版本卡车技能图标的顺序、显示文案与游戏内中文显示完全对齐，适配欧卡2、美卡不同角色的技能配置需求。
+
+### 功能 4：1.62 版本特色内容支持
+
+新增客车技能和等级称号、乘客满意度编辑（按站点区间）、旅游任务、合约任务相关功能，覆盖 1.62 版本客车模式的扩展使用场景，满足进阶使用需求。
+
+---
+
+## 📄 版本备注
+
+当前版本：**卡车版 0.3.11.4** / **客车小车版 0.1.0.0**，主要调整内容为：
+
+1. 优化卡车技能图标显示顺序，与游戏1.62版本的中文显示顺序保持一致；
+2. 完善客车、小车模式的技能文案与显示映射机制，适配欧卡2与美卡的不同用词差异；
+3. 新增技能解锁校验逻辑，自动修复存档残留导致的技能点无法发放问题；
+4. 新增客车模式扩展功能（客车技能、等级称号、乘客满意度编辑、旅游任务、合约任务等）。
+
+---
+
+## 编译
+
+- 环境：Windows x64，.NET Framework 4.7.2
+- 用 Visual Studio 打开根目录 `TS SE Tools.sln`，可同时看到两个项目；也可单独打开某个项目的 `.csproj`
+- NuGet 依赖不纳入版本控制，首次打开解决方案时由 VS 按各项目的 `packages.config` 自动还原到根目录 `packages/`
+
+---
+
+## 许可
+
+继承上游 Apache License 2.0（见 `LICENSE`）。
+原项目仓库：TS-SE-Tool（[GitHub - LIPtoH/TS-SE-Tool: Truck Simulator Save Editor Tool](https://github.com/LIPtoH/TS-SE-Tool)）
+原项目作者 LIPtoH
+独立维护：Frankeebee

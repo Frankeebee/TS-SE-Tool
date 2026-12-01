@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 15
+VisualStudioVersion = 15.0.28010.2048
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TS SE Tool Truck", "TS SE Tool\TS SE Tool.csproj", "{A572A4BD-784E-48B1-BDC3-885950C533D9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TS SE Tool Bus Car", "TS SE Tool bus car\TS SE Tool.csproj", "{BCBD35E8-2A73-42E0-A768-3D108941D615}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A572A4BD-784E-48B1-BDC3-885950C533D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A572A4BD-784E-48B1-BDC3-885950C533D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A572A4BD-784E-48B1-BDC3-885950C533D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A572A4BD-784E-48B1-BDC3-885950C533D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCBD35E8-2A73-42E0-A768-3D108941D615}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCBD35E8-2A73-42E0-A768-3D108941D615}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCBD35E8-2A73-42E0-A768-3D108941D615}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCBD35E8-2A73-42E0-A768-3D108941D615}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5D9C1E47-3A8B-4F62-9C0D-7E1B6A4F8D23}
+	EndGlobalSection
+EndGlobal

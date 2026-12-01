@@ -15,6 +15,7 @@
 */
 using System.Collections.Generic;
 
+using TS_SE_Tool.Save.Items;
 namespace TS_SE_Tool
 {
     class Company
@@ -23,7 +24,7 @@ namespace TS_SE_Tool
         public string CompanyNameTranslated { get; set; }
 
         public int JobsOffers { get; set; } = 0;
-        public uint[] CargoSeeds = new uint[0];
+        public SaveNumber[] CargoSeeds = new SaveNumber[0];
 
         public bool Excluded { get; set; } = false;
 
