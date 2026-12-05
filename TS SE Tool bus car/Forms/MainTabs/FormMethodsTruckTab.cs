@@ -257,6 +257,9 @@ namespace TS_SE_Tool
             dc = new DataColumn("TruckType", typeof(byte));
             combDT.Columns.Add(dc);
 
+            dc = new DataColumn("TruckTypeLabel", typeof(string));
+            combDT.Columns.Add(dc);
+
             dc = new DataColumn("TruckName", typeof(string));
             combDT.Columns.Add(dc);
 
@@ -271,18 +274,16 @@ namespace TS_SE_Tool
 
             CultureInfo ci = Thread.CurrentThread.CurrentUICulture;
 
-            string stringQT = ResourceManagerMain.GetPlainString("QuickJobTruckShort", ci),
-                   stringUT = ResourceManagerMain.GetPlainString("UsersTruckShort", ci),
-                   stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
+            string stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
                    stringIM = ResourceManagerMain.GetPlainString("ItemMissing", ci);
 
             DataColumn dcDisplay = new DataColumn("DisplayMember");
             dcDisplay.Expression = string.Format(
                 "IIF(UserTruckNameless <> 'null', " +
-                "'[' + IIF(TruckState <> '3', IIF(TruckType = '0', '" + stringQT + "' ,'" + stringUT + "') ,'S') +'] ' + " +
+                "'[' + IIF(TruckState <> '3', {0}, 'S') +'] ' + " +
                 "IIF(GarageName <> '', {1} +' || ','') + " +
                 "{2} + IIF(DriverName <> 'null', ' || " + stringIU + " - ' + {3},''), '" + stringIM + "')",
-                "TruckType", "GarageName", "TruckName", "DriverName", "TruckState");
+                "TruckTypeLabel", "GarageName", "TruckName", "DriverName", "TruckState");
             combDT.Columns.Add(dcDisplay);
 
             //===
@@ -459,7 +460,7 @@ namespace TS_SE_Tool
                 }
 
                 // Add row
-                combDT.Rows.Add(truckNameless, tmpTruckType, tmpTruckName, tmpGarageName, tmpDriverName, tmpTruckState);
+                combDT.Rows.Add(truckNameless, tmpTruckType, GetVehicleJobTypeLabel(tmpTruckType), tmpTruckName, tmpGarageName, tmpDriverName, tmpTruckState);
             }
 
             bool noTrucks = false;

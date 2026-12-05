@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,8 +34,8 @@ namespace TS_SE_Tool
         //   3 Cushioned Journey    -> economy.low_acceleration
         //   4 Passenger Favourite  -> economy.satisfaction_increase
         //   5 Ecodriving           -> economy.ecodriving
-        // (the array order above is the in-save order, verified against game saves;
-        //  it differs from the skill names in the icon file names, see README 3)
+        // (this order is both the in-save field order and the in-game UI row order, verified
+        //  against decrypted bus saves; the icon slot mapping lives in MethodsReadWrite)
         private void CreateProfilePanelControls()
         {
             int skillIconSize = 64, skillIconOffset = 5, skillIconLeft = 12;

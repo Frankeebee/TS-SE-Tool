@@ -243,6 +243,9 @@ namespace TS_SE_Tool
             dc = new DataColumn("TrailerType", typeof(string));
             combDT.Columns.Add(dc);
 
+            dc = new DataColumn("TrailerTypeLabel", typeof(string));
+            combDT.Columns.Add(dc);
+
             dc = new DataColumn("TrailerName", typeof(string));
             combDT.Columns.Add(dc);
 
@@ -257,9 +260,7 @@ namespace TS_SE_Tool
 
             CultureInfo ci = Thread.CurrentThread.CurrentUICulture;
 
-            string stringQT = ResourceManagerMain.GetPlainString("QuickJobTruckShort", ci),
-                   stringUT = ResourceManagerMain.GetPlainString("UsersTruckShort", ci),
-                   stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
+            string stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
                    stringIM = ResourceManagerMain.GetPlainString("ItemMissing", ci),
                    stringBT = ResourceManagerMain.GetPlainString("BodyType", ci),
                    stringAC = ResourceManagerMain.GetPlainString("AxlesCount", ci),
@@ -268,10 +269,10 @@ namespace TS_SE_Tool
             DataColumn dcDisplay = new DataColumn("DisplayMember");
             dcDisplay.Expression = string.Format(
                 "IIF(UserTrailerNameless <> 'null', " +
-                "'[' + IIF(TrailerState <> '3', IIF(TrailerType = '0', '" + stringQT + "' ,'" + stringUT + "') ,'S') +'] ' + " +
+                "'[' + IIF(TrailerState <> '3', {0}, 'S') +'] ' + " +
                 "IIF(GarageName <> '', {1} +' || ','') + " +
                 "{2} + IIF(DriverName <> 'null', ' || " + stringIU + " - ' + {3},''), '" + stringIM + "')",
-                "TrailerType", "GarageName", "TrailerName", "DriverName", "TrailerState");
+                "TrailerTypeLabel", "GarageName", "TrailerName", "DriverName", "TrailerState");
             combDT.Columns.Add(dcDisplay);
             //
 
@@ -376,7 +377,7 @@ namespace TS_SE_Tool
                     }
 
                     //
-                    combDT.Rows.Add(trailerNameless, tmpTrailerType, tmpTrailerName, tmpGarageName, tmpDriverName, tmpTruckState);
+                    combDT.Rows.Add(trailerNameless, tmpTrailerType, GetVehicleJobTypeLabel(tmpTrailerType), tmpTrailerName, tmpGarageName, tmpDriverName, tmpTruckState);
                 }
             }
 

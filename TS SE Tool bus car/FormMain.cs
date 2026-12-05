@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -156,7 +156,9 @@ namespace TS_SE_Tool
         // car_cabin.dds replaces the (ETS2 placeholder) cabin part icon.
         private Image CarCargoIcon, CarCabinIcon;
 
-        internal Image[] MainIcons, ADRImgS, ADRImgSGrey, SkillImgSBG, SkillImgS, GaragesImg, GaragesHQImg, CitiesImg, UrgencyImg, CargoTypeImg, CargoType2Img, 
+        // SkillImgS / SkillImgSGrey: the six bus skill icons, in game-coloured and flat-grey
+        // variants (loaded in the Profile section of MethodsReadWrite).
+        internal Image[] MainIcons, ADRImgS, ADRImgSGrey, SkillImgSBG, SkillImgS, SkillImgSGrey, GaragesImg, GaragesHQImg, CitiesImg, UrgencyImg, CargoTypeImg, CargoType2Img, 
             TruckPartsImg, TrailerPartsImg, VehicleIntegrityPBImg, GameIconeImg, AccessoriesImg;
 
         internal Dictionary<string, Image> ProgUIImgsDict;

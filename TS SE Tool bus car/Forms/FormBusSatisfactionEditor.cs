@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
@@ -80,6 +81,7 @@ namespace TS_SE_Tool
         private CheckBox _showCityNamesBox;
         private Label _editorTitle;
         private NumericUpDown[] _counters;
+        private readonly Image[] _faceImages = new Image[4];
         private Label _sumLabel;
         private Label _previewLabel;
         private Button _applyButton;
@@ -335,11 +337,12 @@ namespace TS_SE_Tool
             TableLayoutPanel grid = new TableLayoutPanel();
             grid.Dock = DockStyle.Fill;
             grid.Margin = new Padding(0);
-            grid.ColumnCount = 3;
+            grid.ColumnCount = 4;
             grid.RowCount = 4;
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96F));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88F));
-            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 30F));   // smiley icon
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 62F));   // face name
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88F));   // counter
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));   // one-passenger hint
 
             // Every face row is exactly the same height, so the red row can no longer grow.
             for (int r = 0; r < 4; r++)
@@ -349,17 +352,40 @@ namespace TS_SE_Tool
 
             for (int i = 0; i < 4; i++)
             {
+                // Zoom (not StretchImage) keeps every smiley one size and centred in its cell,
+                // so the four rows line up with the counters whatever the PNG resolution is.
+                Image faceIcon = LoadFaceImage(i);
+
+                PictureBox icon = new PictureBox();
+                icon.Name = "pictureBoxBusSatFace" + i.ToString(CultureInfo.InvariantCulture);
+                icon.Dock = DockStyle.Fill;
+                icon.Margin = new Padding(0, 3, 4, 3);
+                icon.SizeMode = PictureBoxSizeMode.Zoom;
+                icon.BackColor = Color.Transparent;
+                icon.Image = faceIcon;
+                grid.Controls.Add(icon, 0, i);
+
                 Label face = new Label();
                 face.Name = "labelBusSatFace" + i.ToString(CultureInfo.InvariantCulture);
                 face.Text = BusSatisfactionService.FaceName(i);
                 face.AutoSize = false;
-                face.TextAlign = ContentAlignment.MiddleCenter;
+                face.TextAlign = faceIcon != null ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleCenter;
                 face.Dock = DockStyle.Fill;
                 face.Margin = new Padding(0, 3, 6, 3);
-                face.BackColor = FaceColors[i];
-                face.ForeColor = i == 1 ? Color.Black : Color.White;
                 face.Font = UiFont(9F, FontStyle.Bold);
-                grid.Controls.Add(face, 0, i);
+
+                if (faceIcon != null)
+                {
+                    face.BackColor = Color.Transparent;
+                    face.ForeColor = Color.FromArgb(64, 64, 64);
+                }
+                else
+                {
+                    face.BackColor = FaceColors[i];
+                    face.ForeColor = i == 1 ? Color.Black : Color.White;
+                }
+
+                grid.Controls.Add(face, 1, i);
 
                 NumericUpDown counter = new NumericUpDown();
                 counter.Name = "numericBusSatFace" + i.ToString(CultureInfo.InvariantCulture);
@@ -371,7 +397,7 @@ namespace TS_SE_Tool
                 counter.TextAlign = HorizontalAlignment.Center;
                 counter.ValueChanged += CounterValueChanged;
                 _counters[i] = counter;
-                grid.Controls.Add(counter, 1, i);
+                grid.Controls.Add(counter, 2, i);
 
                 Label valueHint = new Label();
                 valueHint.Name = "labelBusSatValue" + i.ToString(CultureInfo.InvariantCulture);
@@ -381,12 +407,59 @@ namespace TS_SE_Tool
                 valueHint.Dock = DockStyle.Fill;
                 valueHint.Margin = new Padding(0, 3, 0, 3);
                 valueHint.ForeColor = Color.FromKnownColor(KnownColor.GrayText);
-                grid.Controls.Add(valueHint, 2, i);
+                grid.Controls.Add(valueHint, 3, i);
             }
 
             panel.Controls.Add(grid, 0, 1);
 
             return panel;
+        }
+
+        /// <summary>
+        /// Game smiley for face <paramref name="_face"/> (0 = green ... 3 = red) from
+        /// img\UI\BusSatisfaction\face_N.png next to the executable; null when that file is
+        /// missing, and the row then keeps its plain colour block.
+        /// </summary>
+        private Image LoadFaceImage(int _face)
+        {
+            if (_faceImages[_face] != null)
+                return _faceImages[_face];
+
+            try
+            {
+                string file = Path.Combine(Application.StartupPath, "img", "UI", "BusSatisfaction",
+                    "face_" + (_face + 1).ToString(CultureInfo.InvariantCulture) + ".png");
+
+                if (!File.Exists(file))
+                    return null;
+
+                using (FileStream stream = new FileStream(file, FileMode.Open, FileAccess.Read))
+                using (Image source = Image.FromStream(stream))
+                    _faceImages[_face] = new Bitmap(source);
+            }
+            catch
+            {
+                return null;
+            }
+
+            return _faceImages[_face];
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                for (int i = 0; i < _faceImages.Length; i++)
+                {
+                    if (_faceImages[i] != null)
+                    {
+                        _faceImages[i].Dispose();
+                        _faceImages[i] = null;
+                    }
+                }
+            }
+
+            base.Dispose(disposing);
         }
 
         private Control BuildTotals()

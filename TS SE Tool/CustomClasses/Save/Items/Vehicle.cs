@@ -33,6 +33,8 @@ namespace TS_SE_Tool.Save.Items
 
         internal List<SCS_Float> wheels_wear_unfixable { get; set; } = new List<SCS_Float>();
 
+        internal SaveNumber sliding_axle_offset { get; set; } = 0;
+
         internal SaveNumber       integrity_odometer { get; set; } = 0;
         internal SCS_Float  integrity_odometer_float_part { get; set; } = 0;
 
@@ -41,6 +43,8 @@ namespace TS_SE_Tool.Save.Items
         internal List<string> accessories { get; set; } = new List<string>();
 
         internal SCS_String license_plate { get; set; } = "";
+
+        internal string license_plate_type { get; set; } = "";
 
         internal SCS_Float fuel_relative { get; set; } = 1;
 
@@ -62,10 +66,20 @@ namespace TS_SE_Tool.Save.Items
         internal SCS_Float user_mouse_left_right_default { get; set; } = 0;
         
         internal SCS_Float user_mouse_up_down_default { get; set; } = 0;
+
+        internal SaveNumber purchase_time { get; set; } = 0;
+
+        internal SCS_Float passenger_mass { get; set; } = 0;
+
+        internal SCS_Float requested_passenger_mass { get; set; } = 0;
         
         internal SaveNumber trip_fuel_l { get; set; } = 0;
 
         internal SCS_Float trip_fuel { get; set; } = 0;
+
+        internal SCS_Float trip_recuperation_kwh { get; set; } = 0;
+
+        internal SCS_Float trip_recuperation { get; set; } = 0;
 
         internal SaveNumber trip_distance_km { get; set; } = 0;
 
@@ -185,6 +199,12 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "sliding_axle_offset":
+                            {
+                                sliding_axle_offset = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
                         case "integrity_odometer":
                             {
                                 integrity_odometer = SaveNumber.Parse(dataLine);
@@ -208,6 +228,12 @@ namespace TS_SE_Tool.Save.Items
                         case "license_plate":
                             {
                                 license_plate = dataLine;
+                                break;
+                            }
+
+                        case "license_plate_type":
+                            {
+                                license_plate_type = dataLine;
                                 break;
                             }
 
@@ -271,6 +297,24 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "purchase_time":
+                            {
+                                purchase_time = SaveNumber.Parse(dataLine);
+                                break;
+                            }
+
+                        case "passenger_mass":
+                            {
+                                passenger_mass = dataLine;
+                                break;
+                            }
+
+                        case "requested_passenger_mass":
+                            {
+                                requested_passenger_mass = dataLine;
+                                break;
+                            }
+
                         case "rheostat_factor":
                             {
                                 rheostat_factor = dataLine;
@@ -298,6 +342,18 @@ namespace TS_SE_Tool.Save.Items
                         case "trip_fuel":
                             {
                                 trip_fuel = dataLine;
+                                break;
+                            }
+
+                        case "trip_recuperation_kwh":
+                            {
+                                trip_recuperation_kwh = dataLine;
+                                break;
+                            }
+
+                        case "trip_recuperation":
+                            {
+                                trip_recuperation = dataLine;
                                 break;
                             }
 
@@ -377,6 +433,10 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" user_mouse_left_right_default: " + user_mouse_left_right_default.ToString());
             returnSB.AppendLine(" user_mouse_up_down_default: " + user_mouse_up_down_default.ToString());
 
+            returnSB.AppendLine(" purchase_time: " + purchase_time);
+            returnSB.AppendLine(" passenger_mass: " + passenger_mass.ToString());
+            returnSB.AppendLine(" requested_passenger_mass: " + requested_passenger_mass.ToString());
+
             returnSB.AppendLine(" accessories: " + accessories.Count);
             for (int i = 0; i < accessories.Count; i++)
                 returnSB.AppendLine(" accessories[" + i + "]: " + accessories[i]);            
@@ -392,12 +452,15 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" trip_fuel_l: " + trip_fuel_l);
             returnSB.AppendLine(" trip_fuel: " + trip_fuel.ToString());
+            returnSB.AppendLine(" trip_recuperation_kwh: " + trip_recuperation_kwh.ToString());
+            returnSB.AppendLine(" trip_recuperation: " + trip_recuperation.ToString());
             returnSB.AppendLine(" trip_distance_km: " + trip_distance_km);
             returnSB.AppendLine(" trip_distance: " + trip_distance.ToString());
             returnSB.AppendLine(" trip_time_min: " + trip_time_min);
             returnSB.AppendLine(" trip_time: " + trip_time.ToString());
 
             returnSB.AppendLine(" license_plate: " + license_plate.ToString());
+            returnSB.AppendLine(" license_plate_type: " + license_plate_type);
 
             returnSB.AppendLine(" chassis_wear: " + chassis_wear.ToString());
 
@@ -416,6 +479,8 @@ namespace TS_SE_Tool.Save.Items
                 for (int i = 0; i < wheels_wear_unfixable.Count; i++)
                     returnSB.AppendLine(" wheels_wear_unfixable[" + i + "]: " + wheels_wear_unfixable[i].ToString());
             }
+
+            returnSB.AppendLine(" sliding_axle_offset: " + sliding_axle_offset);
 
             // [fallback] append attributes that were not recognised on load
             string unidentified = WriteUnidentifiedLines();

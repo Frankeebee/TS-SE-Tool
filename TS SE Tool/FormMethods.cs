@@ -810,6 +810,26 @@ namespace TS_SE_Tool
         };
 
         /// <summary>
+        /// 是否为简体中文界面。任务/车辆类型标签只在简体中文下显示全称，其他语言沿用原仓库的 Q/U。
+        /// </summary>
+        internal bool IsSimplifiedChineseUI()
+        {
+            return ProgSettingsV != null && ProgSettingsV.Language == "zh-CN";
+        }
+
+        /// <summary>
+        /// Truck list label: 玩家购入 for an owned truck, 快速任务 for the quick-job truck.
+        /// </summary>
+        internal string GetTruckJobTypeLabel(byte _type)
+        {
+            bool chinese = IsSimplifiedChineseUI();
+
+            return _type == 1
+                ? (chinese ? "玩家购入" : "U")
+                : (chinese ? "快速任务" : "Q");
+        }
+
+        /// <summary>
         /// 玩家等级名称的多语言映射：代码里始终保留英文名称作为键，
         /// 运行时按当前 UI 语言到 lang 目录取 "stringPlayerLevelName*" 译文。
         /// </summary>
@@ -1098,9 +1118,13 @@ namespace TS_SE_Tool
 
                     if (source != "null")
                     {
+                        byte type = (byte)temp["TruckType"];
+
+                        temp["TruckTypeLabel"] = GetTruckJobTypeLabel(type);
+
                         var grg = GaragesList.Find(x => x.Vehicles.Contains(source));
 
-                        if ((byte)temp["TruckType"] == 1) // Users
+                        if (type == 1) // Users
                         {
                             if (grg != null) // In garage
                             {
@@ -1149,6 +1173,9 @@ namespace TS_SE_Tool
 
                     if (source == "null")
                         continue;
+
+                    if (UserTrailerDictionary != null && UserTrailerDictionary.TryGetValue(source, out UserCompanyTrailerData trailerData) && trailerData != null)
+                        temp["TrailerType"] = GetTrailerJobTypeLabel(trailerData);
 
                     string value = GaragesList.Find(x => x.Trailers.Contains(source))?.GarageNameTranslated ?? "";
 

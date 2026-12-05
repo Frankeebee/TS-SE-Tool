@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -178,12 +178,12 @@ namespace TS_SE_Tool
 
                 if (tmp[0] != null)
                 {
-                    Bitmap bgimg = new Bitmap(SkillImgS[i], 64, 64);
+                    // Skill icons ship twice: game-coloured art for a loaded save, flat grey for
+                    // the disabled state. Falls back to the coloured art if the grey set is missing.
+                    Image skillImg = (_state || SkillImgSGrey == null || SkillImgSGrey[i] == null || SkillImgSGrey[i].Width <= 1)
+                        ? SkillImgS[i] : SkillImgSGrey[i];
 
-                    if (_state)
-                        tmp[0].BackgroundImage = bgimg;
-                    else
-                        tmp[0].BackgroundImage = Graphics_TSSET.ConvertBitmapToGrayscale(bgimg);
+                    tmp[0].BackgroundImage = new Bitmap(skillImg, 64, 64);
                 }
             }
         }

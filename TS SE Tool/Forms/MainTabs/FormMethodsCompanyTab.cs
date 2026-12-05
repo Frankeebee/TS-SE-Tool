@@ -265,15 +265,19 @@ namespace TS_SE_Tool
             {
                 int selbefore = textBoxUserCompanyMoneyAccount.SelectionStart;
 
-                var charIndex = textBoxUserCompanyMoneyAccount.GetCharIndexFromPosition(e.Location);
-                var charPosition = textBoxUserCompanyMoneyAccount.GetPositionFromCharIndex(charIndex);
+                // Empty text has no character to measure: keep the caret at 0 instead of reading Text[0].
+                if (textBoxUserCompanyMoneyAccount.TextLength > 0)
+                {
+                    var charIndex = textBoxUserCompanyMoneyAccount.GetCharIndexFromPosition(e.Location);
+                    var charPosition = textBoxUserCompanyMoneyAccount.GetPositionFromCharIndex(charIndex);
 
-                string charChar = textBoxUserCompanyMoneyAccount.Text[charIndex].ToString();
+                    string charChar = textBoxUserCompanyMoneyAccount.Text[charIndex].ToString();
 
-                Graphics g = Graphics.FromImage(new Bitmap(1, 1));
-                var charSize = g.MeasureString(charChar, textBoxUserCompanyMoneyAccount.Font);
+                    Graphics g = Graphics.FromImage(new Bitmap(1, 1));
+                    var charSize = g.MeasureString(charChar, textBoxUserCompanyMoneyAccount.Font);
 
-                if (e.Location.X > charPosition.X + charSize.Width) selbefore++;
+                    if (e.Location.X > charPosition.X + charSize.Width) selbefore++;
+                }
 
                 string newtext = "";
 
@@ -282,7 +286,8 @@ namespace TS_SE_Tool
 
                 newtext += CurrencyDictFormat[Globals.CurrencyName][1];
 
-                textBoxUserCompanyMoneyAccount.SelectionStart = selbefore - newtext.Length;
+                // Caret position cannot be negative; the account value itself may be (bank overdraft).
+                textBoxUserCompanyMoneyAccount.SelectionStart = Math.Max(0, selbefore - newtext.Length);
 
                 MoneyAccountEntered = false;
             }
@@ -355,6 +360,10 @@ namespace TS_SE_Tool
 
                 if (!Int64.TryParse(onlyDigits, NumberStyles.AllowThousands | NumberStyles.AllowLeadingSign, CultureInfo.CurrentCulture, out long valueBefore))
                 {
+                    // A lone "-" is a half-typed negative number, so keep the text instead of forcing 0.
+                    if (onlyDigits.Trim(new char[] { ' ', '-', ',', '.' }).Length == 0)
+                        return;
+
                     valueBefore = 0;
                 }
 
@@ -392,7 +401,7 @@ namespace TS_SE_Tool
                         cSpaceDiff = cSpace2 - cSpace1;
                 }
 
-                textBoxAccountMoney.SelectionStart = selectionStart + cSpaceDiff;
+                textBoxAccountMoney.SelectionStart = Math.Max(0, selectionStart + cSpaceDiff);
             }
             else
             {

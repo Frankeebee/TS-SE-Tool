@@ -56,6 +56,10 @@ namespace TS_SE_Tool.SCS
         private int leftOffset = 0, allignOffset = 0, BaseLine = 32;
         //Drawing area
         private int rightMostPos = 0, TopMostPxl = 30, DownMostPxl = 30;
+        //Ink extent of the drawn glyphs (excluding trailing advance). DrawTextToLP uses it
+        //to keep the text inside the plate bitmap instead of letting the centring offset
+        //push the first glyph off the left edge (the ATS plate truncation bug).
+        private int inkLeft = int.MaxValue, inkRight = 0;
         private Color FontColor = Color.FromArgb(255, Color.Black);
         //buffer
         private Bitmap LPtextBitmap = new Bitmap(LicensePlateIMGwidth, LicensePlateIMGheight + 30);
@@ -127,6 +131,10 @@ namespace TS_SE_Tool.SCS
             string _lpText = SourceLPText;
             int lpLength = _lpText.Length;
 
+            // new render: forget the ink bounds of a previous one
+            inkLeft = int.MaxValue;
+            inkRight = 0;
+
             //Background
 
             //BG path
@@ -167,7 +175,8 @@ namespace TS_SE_Tool.SCS
                 LicensePlateIMG = new Bitmap(BGImg.Width * 4, BGImg.Height * 4);
                 LicensePlateTXT = "";
 
-                LPtextBitmap = new Bitmap(BGImg.Width * 4, BGImg.Height * 4 + 30);
+                // wide enough for the longest plate text so no glyph is lost at draw time
+                LPtextBitmap = new Bitmap(BGImg.Width * 8, BGImg.Height * 4 + 30);
                 //
                 //Resize BG
                 Image LicensePlateBGImg = SimpleResizeImage(BGImg, BGImg.Width * 4, BGImg.Height * 4);
@@ -247,6 +256,12 @@ namespace TS_SE_Tool.SCS
                                 int xPoint = cursorPos + (int)Math.Ceiling(thisFontMap[utf8number].Left_offset * combXScale) + Kern;
                                 int yPoint = BaseLine + (int)Math.Round(thisFontMap[utf8number].Top_offset * combYScale) + (int)Math.Round(vshift * scaleYmult);
 
+                                if (xPoint < inkLeft)
+                                    inkLeft = xPoint;
+
+                                if (xPoint + letterWidth > inkRight)
+                                    inkRight = xPoint + letterWidth;
+
                                 if (yPoint < TopMostPxl)
                                     TopMostPxl = yPoint;
 
@@ -305,9 +320,63 @@ namespace TS_SE_Tool.SCS
 
         private void DrawTextToLP()
         {
+            if (rightMostPos <= 0)
+                return;
+
+            int destY = baseTopOffset[MainForm.GameType] - BaseLine - (TopMostPxl - BaseLine)
+                        + (LicensePlateIMG.Height / 2 - (DownMostPxl - TopMostPxl) / 2);
+
+            int plateWidth = LicensePlateIMG.Width;
+            // Safety band on both ends: 32 px on a 512 px source plate is ~4 px at the 64 px UI
+            // size, enough for glyphs whose last stroke sits on the glyph edge (e.g. the "4" crossbar).
+            int margin = Math.Max(8, plateWidth / 16);
+            int safeL = margin, safeR = plateWidth - margin;
+            int usable = safeR - safeL;
+
+            // The plate markup is authored for the game's own canvas. With the ATS font
+            // (xscale 1.5) a seven-glyph plate is wider than the bitmap, so the centred
+            // position goes negative and the first glyph gets cut off. Keep the ink
+            // inside the bitmap: shift it back first, shrink only when it cannot fit.
+            int inkL = inkLeft == int.MaxValue ? 0 : inkLeft;
+            int inkR = inkRight == 0 ? rightMostPos : inkRight;
+            int inkW = inkR - inkL;
+
+            int destX = leftOffset + allignOffset - (rightMostPos / 2);
+            int drawX = destX;
+            int drawW = LPtextBitmap.Width;
+
+            int curL = destX + inkL;
+            int curR = destX + inkR;
+
+            // Correct as soon as the ink enters the safety band, not only when it is
+            // already off the bitmap - otherwise a trailing digit can sit flush against
+            // the right frame and get clipped by the final downscale.
+            if (curL < safeL || curR > safeR)
+            {
+                if (inkW <= usable)
+                {
+                    // fits at full size: centre inside the safe band so both ends keep
+                    // at least the margin (never hug one edge)
+                    drawX = safeL + (usable - inkW) / 2 - inkL;
+                }
+                else
+                {
+                    // too wide: compress horizontally, then centre the scaled ink as well
+                    double scale = (double)usable / inkW;
+                    drawW = (int)Math.Ceiling(LPtextBitmap.Width * scale);
+                    int scaledInkL = (int)Math.Floor(inkL * scale);
+                    int scaledInkW = (int)Math.Ceiling(inkW * scale);
+                    drawX = safeL + Math.Max(0, (usable - scaledInkW) / 2) - scaledInkL;
+                }
+            }
+
             using (var canvas = Graphics.FromImage(LicensePlateIMG))
             {
-                canvas.DrawImage(LPtextBitmap, leftOffset + allignOffset - (rightMostPos / 2), baseTopOffset[MainForm.GameType] - BaseLine - (TopMostPxl - BaseLine) + (LicensePlateIMG.Height / 2 - (DownMostPxl - TopMostPxl) / 2)); //Draw from center
+                canvas.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                canvas.DrawImage(LPtextBitmap,
+                    new Rectangle(drawX, destY, drawW, LPtextBitmap.Height),
+                    new Rectangle(0, 0, LPtextBitmap.Width, LPtextBitmap.Height),
+                    GraphicsUnit.Pixel);
             }
         }
 
@@ -532,6 +601,12 @@ namespace TS_SE_Tool.SCS
                             int xPoint = cursorPos + (int)Math.Ceiling(imgSpacing * scaleXmult);
                             int yPoint = BaseLine + (int)Math.Ceiling(vshift * scaleYmult);
 
+                            if (xPoint < inkLeft)
+                                inkLeft = xPoint;
+
+                            if (xPoint + letterWidth > inkRight)
+                                inkRight = xPoint + letterWidth;
+
                             if (yPoint < TopMostPxl)
                                 TopMostPxl = yPoint - 4;
 
@@ -698,10 +773,12 @@ namespace TS_SE_Tool.SCS
                         //start over
                         DrawTextToLP(); //Draw LP
                                         //make new lptext
-                        LPtextBitmap = new Bitmap(LicensePlateIMGwidth, LicensePlateIMGheight + 30);
+                        LPtextBitmap = new Bitmap(LicensePlateIMG.Width * 2, LicensePlateIMG.Height + 30);
 
                         cursorPos = 0;
                         rightMostPos = cursorPos;
+                        inkLeft = int.MaxValue;
+                        inkRight = 0;
 
                         allignOffset = baseLeftOffset[MainForm.GameType];
 
@@ -718,9 +795,11 @@ namespace TS_SE_Tool.SCS
                         //start over
                         DrawTextToLP(); //Draw LP
                                         //make new lptext
-                        LPtextBitmap = new Bitmap(LicensePlateIMGwidth, LicensePlateIMGheight + 30);
+                        LPtextBitmap = new Bitmap(LicensePlateIMG.Width * 2, LicensePlateIMG.Height + 30);
                         cursorPos = 0;
                         rightMostPos = cursorPos;
+                        inkLeft = int.MaxValue;
+                        inkRight = 0;
                         break;
                     }
 

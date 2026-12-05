@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Drawing;
 using System.Threading;
 using System.Diagnostics;
 using TS_SE_Tool.Utilities;
@@ -53,6 +54,97 @@ namespace TS_SE_Tool
             IO_Utilities.LogWriter("--- END ---");
         }
 
+        /// <summary>
+        /// Text of the error dialog buttons. Falls back to English while FormMain is not available yet.
+        /// </summary>
+        private static string GetErrorDialogText(string _key, string _englishText)
+        {
+            try
+            {
+                return FormMain.GetLocalizedText(_key, _englishText);
+            }
+            catch
+            {
+                return _englishText;
+            }
+        }
+
+        /// <summary>
+        /// Error dialog with a clickable issue link. A plain MessageBox cannot make a URL clickable,
+        /// so this builds a small form: message text, link, and the buttons of the requested set.
+        /// </summary>
+        private static DialogResult ShowErrorDialog(string _prefix, string _linkText, string _url, string _suffix,
+            string _caption, MessageBoxButtons _buttons, MessageBoxIcon _icon)
+        {
+            using (Form dialog = new Form())
+            {
+                dialog.Text = _caption;
+                dialog.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialog.StartPosition = FormStartPosition.CenterScreen;
+                dialog.MinimizeBox = false;
+                dialog.MaximizeBox = false;
+                dialog.ShowInTaskbar = false;
+                dialog.Font = SystemFonts.MessageBoxFont;
+
+                PictureBox icon = new PictureBox();
+                icon.Image = (_icon == MessageBoxIcon.Stop) ? SystemIcons.Error.ToBitmap() : SystemIcons.Information.ToBitmap();
+                icon.SizeMode = PictureBoxSizeMode.AutoSize;
+                icon.Location = new Point(16, 18);
+                dialog.Controls.Add(icon);
+
+                LinkLabel link = new LinkLabel();
+                link.Text = _prefix + _linkText + _suffix;
+                link.AutoSize = true;
+                link.MaximumSize = new Size(392, 0);
+                link.LinkArea = new LinkArea(_prefix.Length, _linkText.Length);
+                link.LinkColor = Color.FromArgb(0, 102, 204);
+                link.LinkClicked += delegate(object _sender, LinkLabelLinkClickedEventArgs _e)
+                {
+                    try
+                    {
+                        Process.Start(_url);
+                    }
+                    catch
+                    {
+                        // The error dialog itself must never throw.
+                    }
+                };
+                link.Location = new Point(58, 18);
+                dialog.Controls.Add(link);
+
+                int buttonsTop = link.Bottom + 20;
+
+                KeyValuePair<string, DialogResult>[] buttons = (_buttons == MessageBoxButtons.AbortRetryIgnore)
+                    ? new KeyValuePair<string, DialogResult>[]
+                      {
+                          new KeyValuePair<string, DialogResult>(GetErrorDialogText("errorDialogAbort", "Abort"), DialogResult.Abort),
+                          new KeyValuePair<string, DialogResult>(GetErrorDialogText("errorDialogRetry", "Retry"), DialogResult.Retry),
+                          new KeyValuePair<string, DialogResult>(GetErrorDialogText("errorDialogIgnore", "Ignore"), DialogResult.Ignore),
+                      }
+                    : new KeyValuePair<string, DialogResult>[]
+                      {
+                          new KeyValuePair<string, DialogResult>(GetErrorDialogText("errorDialogOk", "OK"), DialogResult.OK),
+                      };
+
+                int x = 434;
+
+                for (int i = buttons.Length - 1; i >= 0; i--)
+                {
+                    Button button = new Button();
+                    button.Text = buttons[i].Key;
+                    button.DialogResult = buttons[i].Value;
+                    button.Size = new Size(84, 26);
+                    button.Location = new Point(x - button.Width, buttonsTop);
+                    x -= button.Width + 8;
+                    dialog.Controls.Add(button);
+                }
+
+                dialog.ClientSize = new Size(450, buttonsTop + 48);
+
+                return dialog.ShowDialog();
+            }
+        }
+
         // Handle the UI exceptions by showing a dialog box, and asking the user whether
         // or not they wish to abort execution.
         private static void UIThreadException(object sender, ThreadExceptionEventArgs t)
@@ -62,11 +154,16 @@ namespace TS_SE_Tool
             {
                 Exception ex = t.Exception;
 
-                string errorMsg = "An application error occurred. Please contact the Developer at " + Utilities.Web_Utilities.External.linkMailDeveloper + " . Information can be found in \" Errorlog \" file.";
-
                 IO_Utilities.ErrorLogWriter(ex.Message + "\n\nStack Trace:\n" + ex.StackTrace);
 
-                result = MessageBox.Show(errorMsg, "Windows Forms Error", MessageBoxButtons.AbortRetryIgnore, MessageBoxIcon.Stop);
+                result = ShowErrorDialog(
+                    "An application error occurred. Please report it at ",
+                    "GitHub issues",
+                    Utilities.Web_Utilities.External.linkGithubIssues,
+                    " . Information can be found in \" Errorlog \" file.",
+                    "Windows Forms Error",
+                    MessageBoxButtons.AbortRetryIgnore,
+                    MessageBoxIcon.Stop);
             }
             catch
             {
@@ -95,9 +192,14 @@ namespace TS_SE_Tool
             {
                 Exception ex = (Exception)e.ExceptionObject;
 
-                string errorMsg = "An application error occurred. Please contact the Developer at " + Utilities.Web_Utilities.External.linkMailDeveloper + " . Information can be found in \" Errorlog \" file.";
-
-                MessageBox.Show(errorMsg, "Non-UI Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                ShowErrorDialog(
+                    "An application error occurred. Please report it at ",
+                    "GitHub issues",
+                    Utilities.Web_Utilities.External.linkGithubIssues,
+                    " . Information can be found in \" Errorlog \" file.",
+                    "Non-UI Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Exclamation);
 
                 IO_Utilities.ErrorLogWriter(ex.Message + "\n\nStack Trace:\n" + ex.StackTrace);
             }

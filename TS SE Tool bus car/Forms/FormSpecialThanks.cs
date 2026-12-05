@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -14,6 +14,7 @@
    limitations under the License.
 */
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -47,49 +48,31 @@ namespace TS_SE_Tool
 
             int panelHeight = WindowHeight - TopMargin - PanelGap - ButtonHeight - BottomMargin;
 
-            Panel panelContent = new Panel();
-            panelContent.Name = "panelContent";
-            panelContent.Location = new Point(SideMargin, TopMargin);
-            panelContent.Size = new Size(ContentWidth, panelHeight);
-            panelContent.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            panelContent.AutoScroll = true;
-            panelContent.BackColor = SystemColors.Control;
-            panelContent.TabIndex = 0;
+            // The credits live in a read-only RichTextBox: the whole text can be selected and
+            // copied with Ctrl+C, DetectUrls turns the Bilibili address into a real hyperlink,
+            // and CreditsContentMouseClick also makes the BV number itself clickable.
+            RichTextBox textContent = new RichTextBox();
+            textContent.Name = "richTextBoxCredits";
+            textContent.ReadOnly = true;
+            textContent.BorderStyle = BorderStyle.None;
+            textContent.BackColor = SystemColors.Control;
+            textContent.DetectUrls = true;
+            textContent.ScrollBars = RichTextBoxScrollBars.Vertical;
+            textContent.WordWrap = true;
+            textContent.Location = new Point(SideMargin, TopMargin);
+            textContent.Size = new Size(ContentWidth, panelHeight);
+            textContent.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            textContent.TabIndex = 0;
+            textContent.LinkClicked += CreditsLinkClicked;
+            textContent.MouseClick += CreditsContentMouseClick;
 
-            // Leave room for the vertical scrollbar so the text does not shift when it appears.
-            int textWidth = ContentWidth - SystemInformation.VerticalScrollBarWidth - 8;
-            int top = 0;
-
-            Label labelTitle = CreateLabel(FormMain.GetLocalizedText("bcThanksTitleBracket", "[Special Thanks]"), new Font(this.Font.FontFamily, 13F, FontStyle.Bold), top, textWidth);
-            panelContent.Controls.Add(labelTitle);
-            top += labelTitle.Height + 10;
-
-            Label labelOrder = CreateLabel(FormMain.GetLocalizedText("bcThanksOrder", "(in no particular order)"), this.Font, top, textWidth);
-            panelContent.Controls.Add(labelOrder);
-            top += labelOrder.Height + 14;
-
-            Label labelUploader = CreateLabel(FormMain.GetLocalizedText("bcThanksUploader", "Bilibili uploader: I64I"), this.Font, top, textWidth);
-            panelContent.Controls.Add(labelUploader);
-            top += labelUploader.Height + 8;
-
-            Label labelVideo = CreateLabel(FormMain.GetLocalizedText("bcThanksBV", "BV id of the solution video: BV1vezVEeKE9D"), this.Font, top, textWidth);
-            panelContent.Controls.Add(labelVideo);
-            top += labelVideo.Height + 8;
-
-            Label labelSolution = CreateLabel(FormMain.GetLocalizedText("bcThanksSolution", "Provided the fix for the greyed-out skill options after editing the level XP of a level 0 profile"), this.Font, top, textWidth);
-            panelContent.Controls.Add(labelSolution);
-            top += labelSolution.Height + 14;
-
-            Panel panelDivider = new Panel();
-            panelDivider.Name = "panelDivider";
-            panelDivider.Location = new Point(0, top);
-            panelDivider.Size = new Size(textWidth, 1);
-            panelDivider.BackColor = SystemColors.ControlDark;
-            panelContent.Controls.Add(panelDivider);
-            top += panelDivider.Height + 18;
-
-            // Keep a little breathing room below the last row when scrolled to the bottom.
-            panelContent.AutoScrollMinSize = new Size(0, top);
+            AppendCreditsLine(textContent, FormMain.GetLocalizedText("bcThanksTitleBracket", "[Special Thanks]"), new Font(this.Font.FontFamily, 13F, FontStyle.Bold));
+            AppendCreditsLine(textContent, FormMain.GetLocalizedText("bcThanksOrder", "(in no particular order)"), this.Font);
+            AppendCreditsLine(textContent, "", this.Font);
+            AppendCreditsLine(textContent, FormMain.GetLocalizedText("bcThanksUploader", "Bilibili uploader: I64I"), this.Font);
+            AppendCreditsLine(textContent, FormMain.GetLocalizedText("bcThanksBV", "BV id of the solution video: BV1ezVEeKE9D"), this.Font);
+            AppendCreditsLine(textContent, CreditsVideoUrl, this.Font);
+            AppendCreditsLine(textContent, FormMain.GetLocalizedText("bcThanksSolution", "Provided the fix for the greyed-out skill options after editing the level XP of a level 0 profile"), this.Font);
 
             Button buttonOK = new Button();
             buttonOK.Name = "buttonOK";
@@ -106,7 +89,7 @@ namespace TS_SE_Tool
             this.AutoScaleDimensions = new SizeF(6F, 13F);
             this.AutoScaleMode = AutoScaleMode.Font;
             this.ClientSize = new Size(ContentWidth + SideMargin * 2, WindowHeight);
-            this.Controls.Add(panelContent);
+            this.Controls.Add(textContent);
             this.Controls.Add(buttonOK);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
@@ -119,16 +102,50 @@ namespace TS_SE_Tool
             this.ResumeLayout(false);
         }
 
-        private static Label CreateLabel(string _text, Font _font, int _top, int _maxWidth)
-        {
-            Label label = new Label();
-            label.AutoSize = true;
-            label.Font = _font;
-            label.MaximumSize = new Size(_maxWidth, 0);
-            label.Text = _text;
-            label.Location = new Point(0, _top);
+        /// <summary>The Bilibili video from the credit note; also the target of the BV-number click.</summary>
+        private const string CreditsVideoUrl = "https://www.bilibili.com/video/BV1ezVEeKE9D?t=79.3";
 
-            return label;
+        /// <summary>Appends one line with its own font, so the title can stay larger than the body.</summary>
+        private static void AppendCreditsLine(RichTextBox _box, string _text, Font _font)
+        {
+            _box.SelectionFont = _font;
+            _box.AppendText(_text + Environment.NewLine);
+        }
+
+        private void CreditsLinkClicked(object sender, LinkClickedEventArgs e)
+        {
+            OpenCreditsLink(e.LinkText);
+        }
+
+        /// <summary>Clicking anywhere on the line that carries the BV number opens the video.</summary>
+        private void CreditsContentMouseClick(object sender, MouseEventArgs e)
+        {
+            RichTextBox box = sender as RichTextBox;
+
+            if (box == null)
+                return;
+
+            int line = box.GetLineFromCharIndex(box.GetCharIndexFromPosition(e.Location));
+
+            if (line < 0 || line >= box.Lines.Length)
+                return;
+
+            if (box.Lines[line].IndexOf("BV1ezVEeKE9D", StringComparison.OrdinalIgnoreCase) < 0)
+                return;
+
+            OpenCreditsLink(CreditsVideoUrl);
+        }
+
+        private static void OpenCreditsLink(string _url)
+        {
+            try
+            {
+                Process.Start(_url);
+            }
+            catch
+            {
+                // A missing browser must not take the credits window down with it.
+            }
         }
     }
 }

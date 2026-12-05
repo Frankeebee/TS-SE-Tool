@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -57,13 +57,13 @@ namespace TS_SE_Tool
 
             //
             string[][] referencies = { 
-                new string[] {"SII Decrypt", "https://github.com/ncs-sniper/SII_Decrypt"},
+                new string[] {"SII Decrypt", "https://github.com/TheLazyTomcat/SII_Decrypt"},
                 new string[] {"PsColorPicker", "https://github.com/exectails/PsColorPicker"},
                 new string[] {"SharpZipLib", "https://github.com/icsharpcode/SharpZipLib"},
                 new string[] {"SqlCeBulkCopy", "https://github.com/ErikEJ/SqlCeBulkCopy"},
                 new string[] {"DDSImageParser.cs", "https://gist.github.com/soeminnminn/e9c4c99867743a717f5b"},
                 new string[] {"TGASharpLib", "https://github.com/ALEXGREENALEX/TGASharpLib"},
-                new string[] {"FlexibleMessageBox", "http://www.codeproject.com/Articles/601900/FlexibleMessageBox"},
+                new string[] {"FlexibleMessageBox", "https://web.archive.org/web/20250515164509/https://www.codeproject.com/Articles/601900/FlexibleMessageBox"},
             };
 
             string referenciesText = "";

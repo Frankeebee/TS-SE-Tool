@@ -998,6 +998,34 @@ namespace TS_SE_Tool
             SteamSelectedToggler = !SteamSelectedToggler;
         }
 
+        /// <summary>
+        /// 是否为简体中文界面。任务类型标签只在简体中文下显示全称，其他语言沿用单字母标记。
+        /// </summary>
+        internal bool IsSimplifiedChineseUI()
+        {
+            return ProgSettingsV != null && ProgSettingsV.Language == "zh-CN";
+        }
+
+        /// <summary>
+        /// 任务类型标签：简体中文显示全称，其他语言用单字母（Q 快速任务、C 合约任务、T 旅游任务、U 玩家购入）。
+        /// </summary>
+        internal string GetVehicleJobTypeLabel(byte _type)
+        {
+            bool chinese = IsSimplifiedChineseUI();
+
+            switch (_type)
+            {
+                case 2:
+                    return chinese ? "合约任务" : "C";
+                case 3:
+                    return chinese ? "旅游任务" : "T";
+                case 1:
+                    return chinese ? "玩家购入" : "U";
+                default:
+                    return chinese ? "快速任务" : "Q";
+            }
+        }
+
         //Translate CB
 
         private void translateTruckComboBox()
@@ -1022,9 +1050,13 @@ namespace TS_SE_Tool
 
                     if (source != "null")
                     {
+                        byte type = (byte)temp["TruckType"];
+
+                        temp["TruckTypeLabel"] = GetVehicleJobTypeLabel(type);
+
                         var grg = GaragesList.Find(x => x.Vehicles.Contains(source));
 
-                        if ((byte)temp["TruckType"] == 1) // Users
+                        if (type == 1) // Users
                         {
                             if (grg != null) // In garage
                             {
@@ -1073,6 +1105,8 @@ namespace TS_SE_Tool
 
                     if (source == "null")
                         continue;
+
+                    temp["TrailerTypeLabel"] = GetVehicleJobTypeLabel(Convert.ToByte(temp["TrailerType"]));
 
                     string value = GaragesList.Find(x => x.Trailers.Contains(source))?.GarageNameTranslated ?? "";
 

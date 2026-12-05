@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -213,7 +213,10 @@ namespace TS_SE_Tool
             this.buttonSpecialThanks.Name = "buttonSpecialThanks";
             this.buttonSpecialThanks.Size = new System.Drawing.Size(259, 23);
             this.buttonSpecialThanks.TabIndex = 30;
+            // The level-0 skill workaround behind this credit applies to the truck build only, so the
+            // bus/car build keeps the control but hides it instead of pointing users at that video.
             this.buttonSpecialThanks.Text = FormMain.GetLocalizedText("bcThanksTitle", "Special Thanks");
+            this.buttonSpecialThanks.Visible = false;
             this.buttonSpecialThanks.UseVisualStyleBackColor = true;
             this.buttonSpecialThanks.Click += new System.EventHandler(this.buttonSpecialThanks_Click);
             // 

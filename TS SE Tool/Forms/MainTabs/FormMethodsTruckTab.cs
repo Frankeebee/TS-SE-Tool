@@ -98,7 +98,6 @@ namespace TS_SE_Tool
                 tableLayoutPanelTruckDetails.Controls.Add(tbllPanel, 0, i);
                 tbllPanel.Dock = DockStyle.Fill;
                 tbllPanel.Margin = new Padding(0);
-                //
                 tbllPanel.Name = "tableLayoutPanelTruckDetails" + toolskillimgtooltip[i];
 
                 tbllPanel.ColumnCount = 3;
@@ -108,7 +107,6 @@ namespace TS_SE_Tool
                 tbllPanel.RowCount = 2;
                 tbllPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
                 tbllPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-                //
 
                 FlowLayoutPanel flowPanel = new FlowLayoutPanel();
                 flowPanel.FlowDirection = FlowDirection.LeftToRight;
@@ -282,26 +280,30 @@ namespace TS_SE_Tool
             dc = new DataColumn("TruckState", typeof(byte));
             combDT.Columns.Add(dc);
 
+            // Display label. TruckType stays a byte because the truck-list refill in FormMethods.cs
+            // casts it.
+            dc = new DataColumn("TruckTypeLabel", typeof(string));
+            combDT.Columns.Add(dc);
+
             CultureInfo ci = Thread.CurrentThread.CurrentUICulture;
 
-            string stringQT = ResourceManagerMain.GetPlainString("QuickJobTruckShort", ci),
-                   stringUT = ResourceManagerMain.GetPlainString("UsersTruckShort", ci),
-                   stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
+            // Job type label: full names in Simplified Chinese, the game's short Q/U labels elsewhere.
+            bool chineseJobTypeLabels = IsSimplifiedChineseUI();
+
+            string stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
                    stringIM = ResourceManagerMain.GetPlainString("ItemMissing", ci);
 
             DataColumn dcDisplay = new DataColumn("DisplayMember");
             dcDisplay.Expression = string.Format(
                 "IIF(UserTruckNameless <> 'null', " +
-                "'[' + IIF(TruckState <> '3', IIF(TruckType = '0', '" + stringQT + "' ,'" + stringUT + "') ,'S') +'] ' + " +
+                "'[' + IIF(TruckState <> '3', {0}, 'S') +'] ' + " +
                 "IIF(GarageName <> '', {1} +' || ','') + " +
                 "{2} + IIF(DriverName <> 'null', ' || " + stringIU + " - ' + {3},''), '" + stringIM + "')",
-                "TruckType", "GarageName", "TruckName", "DriverName", "TruckState");
+                "TruckTypeLabel", "GarageName", "TruckName", "DriverName", "TruckState");
             combDT.Columns.Add(dcDisplay);
 
-            //===
 
-            // Truck the player is driving right now (see GetCurrentTruckRef). Rows are marked
-            // with it so the list shows which truck is the current one.
+            // Truck the player is driving right now (see GetCurrentTruckRef).
             string currentTruckRef = GetCurrentTruckRef();
 
             //Iterate through User trucks
@@ -324,8 +326,11 @@ namespace TS_SE_Tool
                        truckNameless = UserTruck.Key; //link
                 string tmpTruckName = "", tmpGarageName = "", tmpDriverName = "";
                 byte tmpTruckType = 0, tmpTruckState = 1;
+                string tmpTruckTypeLabel = UserTruck.Value.Users
+                    ? (chineseJobTypeLabels ? "玩家购入" : "U")
+                    : (chineseJobTypeLabels ? "快速任务" : "Q");
 
-                //Quick job or Bought
+                //Bought by the player
                 if (UserTruck.Value.Users)
                 {
                     tmpTruckType = 1;
@@ -421,15 +426,14 @@ namespace TS_SE_Tool
                     }
                 }
 
-                // The truck that is being driven right now. Marked explicitly, because in 1.62
-                // the game no longer stores it in player.assigned_truck: without this the garage
-                // data alone would leave a driven truck that is parked in a city without its
-                // "in use" name.
+                // The truck that is being driven right now. player.assigned_truck is "null" in
+                // 1.62 savefiles, so the garage data alone leaves a driven truck without its
+                // "in use" name - mark it explicitly.
                 if (IsRealRef(currentTruckRef) && truckNameless == currentTruckRef)
                     tmpDriverName = "> " + Utilities.TextUtilities.FromHexToString(Globals.SelectedProfile);
 
                 // Add row
-                combDT.Rows.Add(truckNameless, tmpTruckType, tmpTruckName, tmpGarageName, tmpDriverName, tmpTruckState);
+                combDT.Rows.Add(truckNameless, tmpTruckType, tmpTruckName, tmpGarageName, tmpDriverName, tmpTruckState, tmpTruckTypeLabel);
             }
 
             bool noTrucks = false;
@@ -454,9 +458,9 @@ namespace TS_SE_Tool
             }
             else
             {
-                // 1.62 keeps the driven truck in player.assigned_vehicles (assigned_truck reads
-                // "null" in these saves). Selecting the legacy field left the combobox without a
-                // selection, which disabled the truck details box and BOTH current-truck buttons.
+                // The driven truck is named by player.assigned_vehicles; player.assigned_truck is
+                // "null" in 1.62 savefiles. Selecting by that field would leave the combobox
+                // empty, which disables the truck details box and both current-truck buttons.
                 if (IsRealRef(currentTruckRef))
                     comboBoxUserTruckCompanyTrucks.SelectedValue = currentTruckRef;
 
@@ -467,7 +471,6 @@ namespace TS_SE_Tool
                     comboBoxUserTruckCompanyTrucks.SelectedIndex = 0;
             }
         }
-        //
 
         private void UpdateTruckPanelDetails()
         {
@@ -579,7 +582,6 @@ namespace TS_SE_Tool
 
                 _permanentWear = (float)SelectedUserCompanyTruck.TruckMainData.integrity_odometer / 5000000;
 
-                //
 
                 // Part name
 
@@ -623,14 +625,12 @@ namespace TS_SE_Tool
                     toolTipMain.SetToolTip(pnLabel, pnlText);
                 }
 
-                //
 
                 if (_wear == 0 && _unfixableWear == 0 && _permanentWear == 0)
                     repairButton.Enabled = false;
                 else
                     repairButton.Enabled = true;
 
-                //
 
                 float totalWear = _wear + _unfixableWear + _permanentWear;
 
@@ -701,7 +701,6 @@ namespace TS_SE_Tool
                     g.FillRectangle(pbPen, (pbPanel.ClientRectangle.Width - textSize.Width) / 2, 
                                            (pbPanel.ClientRectangle.Height - textSize.Height) / 2, textSize.Width, textSize.Height);
 
-                    //
 
                     StringFormat sf = new StringFormat();
                     sf.LineAlignment = StringAlignment.Center;
@@ -721,7 +720,6 @@ namespace TS_SE_Tool
                     g.DrawPath(Pens.Black, p);
                 }
 
-                //===
 
                 pbPanel.BackgroundImage = progressBar;
             }
@@ -793,7 +791,6 @@ namespace TS_SE_Tool
                     SolidBrush pbPen = new SolidBrush(Color.FromArgb(200, Color.White));
                     g.FillRectangle(pbPen, (pnlfuel.ClientRectangle.Width - textSize.Width) / 2, (pnlfuel.ClientRectangle.Height - textSize.Height) / 2, textSize.Width, textSize.Height);
 
-                    //
 
                     StringFormat sf = new StringFormat();
                     sf.LineAlignment = StringAlignment.Center;
@@ -841,7 +838,6 @@ namespace TS_SE_Tool
                     lpText.Text += CultureInfo.InvariantCulture.TextInfo.ToTitleCase(thisLP.SourceLPCountry);
             }
 
-            //
             Panel lpPanel = groupBoxUserTruckTruckDetails.Controls.Find("TruckLicensePlateIMG", true).FirstOrDefault() as Panel;
             if (lpPanel != null)
             {
@@ -1015,7 +1011,7 @@ namespace TS_SE_Tool
 
         /// <summary>
         /// A truck that belongs to the player (player.trucks). The truck lent by a running
-        /// quick job is listed in the dropdown as well ([快]).
+        /// quick job is listed in the dropdown as well ([快速任务]).
         /// </summary>
         internal bool IsOwnedTruck(string _truckRef)
         {
@@ -1059,12 +1055,13 @@ namespace TS_SE_Tool
         }
 
         /// <summary>
-        /// The truck the player is currently driving.
-        ///
-        /// 1.62 does not use player.assigned_truck any more - it reads "null" even while a truck
-        /// is driven (verified on the ATS / ETS2 1.62 save samples). The driven vehicle is the
-        /// one named by player.assigned_vehicles, its type comes from assigned_vehicles_mode,
-        /// fallback so that pre-1.62 savefiles keep working.
+        /// Link of the truck the player is currently driving. Lookup order:
+        ///   1) the vehicle of the slot named by player.assigned_vehicles (only while
+        ///      assigned_vehicles_mode says a truck is driven),
+        ///   2) the parked slot that carries a city,
+        ///   3) player.assigned_truck (pre-1.62 savefiles),
+        ///   4) player_job.company_truck (truck lent by the running job).
+        /// player.assigned_truck is "null" in 1.62 savefiles even while a truck is driven.
         /// </summary>
         internal string GetCurrentTruckRef()
         {
@@ -1115,12 +1112,11 @@ namespace TS_SE_Tool
         }
 
         /// <summary>
-        /// The slots the player owns through player.my_vehicles. The game claims every unit of
-        /// this list while loading, so a unit from it must never be referenced by
-        /// player.assigned_vehicles as well: the load then aborts with
-        /// "The unit ... referenced in the attribute 'assigned_vehicles' ... is already owned by
-        /// something else" (exactly what a 1.62 ETS2 profile did after a truck switch).
-        /// All game-written samples keep the assignment slot OUT of my_vehicles.
+        /// Slots owned through player.my_vehicles. The game claims every unit of this list while
+        /// loading, so an assignment slot must never be listed here as well - the load aborts
+        /// with "The unit ... referenced in the attribute 'assigned_vehicles' ... is already
+        /// owned by something else". Game-written savefiles always keep the assignment slot out
+        /// of my_vehicles.
         /// </summary>
         private List<string> GetParkedVehicleSlots()
         {
@@ -1146,7 +1142,7 @@ namespace TS_SE_Tool
         }
 
         // Set once the driver name table has been re-read from the language folder (see
-        // EnsureDriverNamesLoaded). Kept as a field so the file is read at most once per session.
+        // EnsureDriverNamesLoaded). Stored in a field so the file is read at most once per session.
         private bool driverNamesFileChecked = false;
 
         private string GetAssignedSlotKey()
@@ -1216,10 +1212,10 @@ namespace TS_SE_Tool
         }
 
         /// <summary>
-        /// Moves the "player is driving this" mark of the garage data from the truck driven
-        /// before to the new one. The garage block stores the driver at the same index as the
-        /// vehicle, and the player driver there is what the game / the truck list shows as
-        /// "in use". Leaving the mark on the old truck made BOTH trucks look like the player's.
+        /// Moves the "player is driving this" mark of the garage data to the new truck.
+        /// A garage block stores the driver at the same index as the vehicle, and the player
+        /// driver there is what the game and the truck list show as "in use". The mark has to
+        /// exist on exactly one truck.
         /// </summary>
         private void MovePlayerDriverMark(string _oldTruckRef, string _newTruckRef)
         {
@@ -1489,8 +1485,9 @@ namespace TS_SE_Tool
         }
 
         /// <summary>
-        /// Hands the truck to the driver and removes him from every other truck ("swap trucks"
-        /// answer of the driver confirmation).
+        /// 把 AI 司机条目写到指定卡车所在的车位。
+        /// 交换卡车不用这个方法（改用「车位互换」：双方 garage.vehicles 互换，drivers 不动），
+        /// 当前没有调用点。
         /// </summary>
         private void MoveDriverToTruck(string _driverRef, string _truckRef)
         {
@@ -1546,20 +1543,499 @@ namespace TS_SE_Tool
                 }
         }
 
+        //=== 与司机交换卡车 =============================================================
+        //
+        // 1) 车位 = 索引：garage.vehicles[i] 与 garage.drivers[i] 是同一个车位。
+        //    司机与卡车的对应只按索引确定，不读 driver_ai.assigned_truck。
+        //
+        // 2) 车换库：玩家车位放目标车，目标车所在的车位（司机车位）放玩家旧车，drivers 数组不变。
+        //    车牌按新车库所属国家重发：取同车库另一辆车的车牌作模板，只改写号码字符。
+        //
+        // 3) 两条车辆记录一致：player.my_vehicles 的停车记录与 player.assigned_vehicles 的驾驶记录
+        //    指向同一辆卡车；停车记录的 stored_vehicle_city 写玩家车位所在车库的城市。
+        //=================================================================================
+
         /// <summary>
-        /// Switches the driven truck the way the game does in 1.62 (the transform the truck build uses):
-        ///   - player.assigned_vehicles is repointed at a slot that holds the new truck; that
-        ///     slot is never one of player.my_vehicles (see GetParkedVehicleSlots), a fresh
+        /// 与司机交换卡车：玩家车位与司机车位互换车辆引用（两个车位可以在不同车库），drivers 数组不变；
+        /// 然后把 player_vehicles 的停车记录指向目标车，驾驶记录由 SetCurrentTruck 写入。
+        /// 任一侧车位不存在时返回 false，不写任何记录。
+        /// </summary>
+        private bool SwapTruckWithDriver(string _newTruckRef, string _oldTruckRef, string _driverRef, out string _error)
+        {
+            _error = "";
+
+            if (!IsRealRef(_newTruckRef) || !IsRealRef(_oldTruckRef) || _newTruckRef == _oldTruckRef)
+            {
+                _error = "交换卡车需要一辆目标卡车和一辆玩家原来的卡车。";
+                return false;
+            }
+
+            string playerDriver = GetPlayerDriverRef();
+            string playerGarageCity = null;
+            bool swapped = false;
+            string playerGarageName = null, driverGarageName = null;
+            int playerSlot = -1, driverSlot = -1;
+
+            // 1) 界面车库列表：保存时 PrepareGaragesWrite 用它覆盖写回 sii 块，两块都要改
+            if (GaragesList != null && GaragesList.Count > 0)
+            {
+                List<string> garageNames = new List<string>();
+                List<List<string>> garageVehicles = new List<List<string>>();
+                List<List<string>> garageDrivers = new List<List<string>>();
+
+                foreach (Garages garage in GaragesList)
+                {
+                    if (garage == null || garage.Vehicles == null || garage.Drivers == null)
+                        continue;
+
+                    garageNames.Add(garage.GarageName);
+                    garageVehicles.Add(garage.Vehicles);
+                    garageDrivers.Add(garage.Drivers);
+                }
+
+
+                if (SwapTrucksInGarages(garageNames, garageVehicles, garageDrivers, playerDriver,
+                        _newTruckRef, _oldTruckRef, out playerGarageName, out playerSlot, out driverGarageName, out driverSlot))
+                {
+                    swapped = true;
+                    playerGarageCity = playerGarageName;
+
+                    MirrorTruckSwapToSaveGarages(playerGarageName, playerSlot, driverGarageName, driverSlot, _newTruckRef, _oldTruckRef);
+                }
+            }
+
+            // 2) 存档里的车库块本身（GaragesList 为空时）
+            if (!swapped)
+            {
+                try
+                {
+                    List<string> garageNames = new List<string>();
+                    List<List<string>> garageVehicles = new List<List<string>>();
+                    List<List<string>> garageDrivers = new List<List<string>>();
+
+                    if (SiiNunitData != null && SiiNunitData.Economy != null && SiiNunitData.Economy.garages != null)
+                        foreach (string garageKey in SiiNunitData.Economy.garages)
+                        {
+                            if (!IsRealRef(garageKey))
+                                continue;
+
+                            Save.Items.Garage garage = SiiNunitData.SiiNitems[garageKey] as Save.Items.Garage;
+
+                            if (garage == null || garage.vehicles == null || garage.drivers == null)
+                                continue;
+
+                            string[] parts = garageKey.Split(new char[] { '.' });
+
+                            garageNames.Add(parts.Length > 1 ? parts[1] : garageKey);
+                            garageVehicles.Add(garage.vehicles);
+                            garageDrivers.Add(garage.drivers);
+                        }
+
+
+                    if (SwapTrucksInGarages(garageNames, garageVehicles, garageDrivers, playerDriver,
+                            _newTruckRef, _oldTruckRef, out playerGarageName, out playerSlot, out driverGarageName, out driverSlot))
+                    {
+                        swapped = true;
+                        playerGarageCity = playerGarageName;
+                    }
+                }
+                catch
+                {
+                    // 车库块读取失败时按未交换处理
+                }
+            }
+
+            if (!swapped)
+            {
+                _error = "找不到目标卡车的车位，或者找不到玩家原来那辆卡车的车位，无法完成车换库交换。\r\n"
+                    + "请确认目标卡车停在车库里（司机 " + GetDriverDisplayName(_driverRef) + " 的车位），"
+                    + "并且玩家当前驾驶的是自己的卡车。";
+                return false;
+            }
+
+            // 3) 车牌按新车库所属国家重发：目标车进玩家车库、玩家旧车进司机车库
+            ReRegisterVehiclePlate(_newTruckRef, playerGarageName);
+            ReRegisterVehiclePlate(_oldTruckRef, driverGarageName);
+
+            // 4) 两条车辆记录一致：停车记录指向目标车，驾驶记录由 SetCurrentTruck 写
+            SyncPlayerParkedVehicleRecord(_newTruckRef, _oldTruckRef, playerGarageCity);
+
+            return true;
+        }
+
+        /// <summary>
+        /// 在多个车库里定位两个车位并交换车辆引用：玩家车位放目标车，司机车位放玩家旧车，drivers 不变。
+        /// 司机车位 = 目标车所在的槽；玩家车位 = 装玩家旧车的槽，没有时取玩家司机条目所在的槽。
+        /// 两个车位可以在同一个车库，也可以在不同车库。任一车位找不到时返回 false。
+        /// </summary>
+        private static bool SwapTrucksInGarages(List<string> _garageNames, List<List<string>> _vehicles, List<List<string>> _drivers,
+            string _playerDriver, string _newTruckRef, string _oldTruckRef,
+            out string _playerGarageName, out int _playerSlot, out string _driverGarageName, out int _driverSlot)
+        {
+            _playerGarageName = null;
+            _playerSlot = -1;
+            _driverGarageName = null;
+            _driverSlot = -1;
+
+            if (_garageNames == null || _vehicles == null || _drivers == null)
+                return false;
+
+            int garages = Math.Min(Math.Min(_garageNames.Count, _vehicles.Count), _drivers.Count);
+            int driverGarage = -1;
+            int playerGarage = -1;
+
+            // 司机车位：目标车所在的槽
+            for (int g = 0; g < garages; g++)
+            {
+                int slot = _vehicles[g].IndexOf(_newTruckRef);
+
+                if (slot >= 0)
+                {
+                    driverGarage = g;
+                    _driverSlot = slot;
+                    break;
+                }
+            }
+
+            if (driverGarage < 0)
+                return false;
+
+            // 玩家车位：装玩家旧车的槽
+            for (int g = 0; g < garages; g++)
+            {
+                int slot = _vehicles[g].IndexOf(_oldTruckRef);
+
+                if (slot >= 0)
+                {
+                    playerGarage = g;
+                    _playerSlot = slot;
+                    break;
+                }
+            }
+
+            // 旧车没有车位记录时，取玩家司机条目所在的槽
+            if (playerGarage < 0 && IsRealRef(_playerDriver))
+                for (int g = 0; g < garages; g++)
+                {
+                    int count = Math.Min(_vehicles[g].Count, _drivers[g].Count);
+
+                    for (int i = 0; i < count; i++)
+                        if (_drivers[g][i] == _playerDriver)
+                        {
+                            playerGarage = g;
+                            _playerSlot = i;
+                            break;
+                        }
+
+                    if (playerGarage >= 0)
+                        break;
+                }
+
+            if (playerGarage < 0)
+                return false;
+
+            // 同一个车位说明两辆车重合，不做交换
+            if (playerGarage == driverGarage && _playerSlot == _driverSlot)
+                return false;
+
+            _vehicles[playerGarage][_playerSlot] = _newTruckRef;
+            _vehicles[driverGarage][_driverSlot] = _oldTruckRef;
+
+            _playerGarageName = _garageNames[playerGarage];
+            _driverGarageName = _garageNames[driverGarage];
+
+            return true;
+        }
+
+        /// <summary>
+        /// 把列表里完成的交换镜像到存档的车库块：玩家车库的玩家车位放目标车，司机车库的司机车位放玩家旧车。
+        /// 两个车位可能在同一个车库，两个位置都要写。
+        /// </summary>
+        private void MirrorTruckSwapToSaveGarages(string _playerGarageName, int _playerSlot, string _driverGarageName, int _driverSlot,
+            string _newTruckRef, string _oldTruckRef)
+        {
+            try
+            {
+                if (SiiNunitData == null || SiiNunitData.Economy == null || SiiNunitData.Economy.garages == null)
+                    return;
+
+                foreach (string garageKey in SiiNunitData.Economy.garages)
+                {
+                    if (!IsRealRef(garageKey))
+                        continue;
+
+                    string[] parts = garageKey.Split(new char[] { '.' });
+                    string name = parts.Length > 1 ? parts[1] : garageKey;
+
+                    bool isPlayerGarage = name == _playerGarageName;
+                    bool isDriverGarage = name == _driverGarageName;
+
+                    if (!isPlayerGarage && !isDriverGarage)
+                        continue;
+
+                    Save.Items.Garage garage = SiiNunitData.SiiNitems[garageKey] as Save.Items.Garage;
+
+                    if (garage == null || garage.vehicles == null)
+                        continue;
+
+                    if (isPlayerGarage && _playerSlot >= 0 && _playerSlot < garage.vehicles.Count)
+                        garage.vehicles[_playerSlot] = _newTruckRef;
+
+                    if (isDriverGarage && _driverSlot >= 0 && _driverSlot < garage.vehicles.Count)
+                        garage.vehicles[_driverSlot] = _oldTruckRef;
+                }
+            }
+            catch
+            {
+                // 块侧镜像失败不影响列表交换（保存时列表会覆盖写回）
+            }
+        }
+
+// 车牌重发用的随机源（同一进程内复用，避免同种子）
+        private static readonly Random plateRandom = new Random();
+
+        /// <summary>
+        /// 车辆换库后按新车库所属国家重发车牌：从同车库另一辆车取车牌模板，
+        /// 保留模板里的标签与图元，只改写号码字符（数字换数字、字母换字母），分隔符不变。
+        /// 车库内没有可参照的车牌，或车牌已经属于该国时，不改写。
+        /// </summary>
+        private bool ReRegisterVehiclePlate(string _truckRef, string _garageName)
+        {
+            Save.Items.Vehicle vehicle = GetVehicleUnit(_truckRef);
+
+            if (vehicle == null)
+                return false;
+
+            string template = FindPlateTemplate(_garageName, _truckRef);
+
+            if (string.IsNullOrEmpty(template))
+                return false;
+
+            // 车牌已经属于该车库的国家，不需要重发
+            if (GetPlateCountry(template) == GetPlateCountry(vehicle.license_plate.ToString()))
+                return false;
+
+            string newPlate = BuildPlateFromTemplate(template);
+
+            if (string.IsNullOrEmpty(newPlate))
+                return false;
+
+            vehicle.license_plate = newPlate;
+
+            return true;
+        }
+
+        /// <summary>
+        /// 取单位对应的车辆块，不是车辆时返回 null。
+        /// </summary>
+        private Save.Items.Vehicle GetVehicleUnit(string _truckRef)
+        {
+            if (SiiNunitData == null || !IsRealRef(_truckRef))
+                return null;
+
+            try
+            {
+                return SiiNunitData.SiiNitems[_truckRef] as Save.Items.Vehicle;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 在指定车库里找一辆其它车的车牌作为模板：同一车库的车都按该车库所在国家的格式登记。
+        /// 找不到返回 null。
+        /// </summary>
+        private string FindPlateTemplate(string _garageName, string _excludeTruckRef)
+        {
+            if (SiiNunitData == null || SiiNunitData.Economy == null || SiiNunitData.Economy.garages == null || !IsRealRef(_garageName))
+                return null;
+
+            foreach (string garageKey in SiiNunitData.Economy.garages)
+            {
+                if (!IsRealRef(garageKey))
+                    continue;
+
+                string[] parts = garageKey.Split(new char[] { '.' });
+
+                if ((parts.Length > 1 ? parts[1] : garageKey) != _garageName)
+                    continue;
+
+                Save.Items.Garage garage = SiiNunitData.SiiNitems[garageKey] as Save.Items.Garage;
+
+                if (garage == null || garage.vehicles == null)
+                    return null;
+
+                foreach (string truckRef in garage.vehicles)
+                {
+                    if (!IsRealRef(truckRef) || truckRef == _excludeTruckRef)
+                        continue;
+
+                    Save.Items.Vehicle other = GetVehicleUnit(truckRef);
+
+                    if (other == null)
+                        continue;
+
+                    string plate = other.license_plate.ToString();
+
+                    if (IsRealRef(GetPlateCountry(plate)))
+                        return plate;
+                }
+
+                return null;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// 车牌的国家码：最后一个 '|' 之后、结尾引号之前的部分。
+        /// </summary>
+        private static string GetPlateCountry(string _plate)
+        {
+            if (string.IsNullOrEmpty(_plate))
+                return "";
+
+            int bar = _plate.LastIndexOf('|');
+
+            if (bar < 0)
+                return "";
+
+            return _plate.Substring(bar + 1).TrimEnd('"');
+        }
+
+        /// <summary>
+        /// 按模板生成新号码的车牌：标签（&lt;...&gt;）与国家码原样保留，
+        /// 标签外的字母与数字逐个随机替换，分隔符（-、空格等）保持原样。
+        /// 与存档里已有的车牌重号时重试，50 次仍冲突则返回 null。
+        /// </summary>
+        private string BuildPlateFromTemplate(string _template)
+        {
+            if (string.IsNullOrEmpty(_template))
+                return null;
+
+            int bar = _template.LastIndexOf('|');
+
+            if (bar < 0)
+                return null;
+
+            string head = _template.Substring(0, bar);
+            string tail = _template.Substring(bar);
+            List<string> existing = GetExistingPlates();
+
+            for (int attempt = 0; attempt < 50; attempt++)
+            {
+                string candidate = RandomizePlateText(head) + tail;
+
+                if (!existing.Contains(candidate))
+                    return candidate;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// 只改写标签外文本里的字母与数字：数字换数字、字母换字母，其余字符照抄。
+        /// </summary>
+        private static string RandomizePlateText(string _head)
+        {
+            System.Text.StringBuilder result = new System.Text.StringBuilder(_head.Length);
+            bool insideTag = false;
+
+            foreach (char c in _head)
+            {
+                if (c == '<')
+                    insideTag = true;
+
+                if (insideTag)
+                {
+                    result.Append(c);
+
+                    if (c == '>')
+                        insideTag = false;
+
+                    continue;
+                }
+
+                if (c >= '0' && c <= '9')
+                    result.Append((char)('0' + plateRandom.Next(10)));
+                else if (c >= 'A' && c <= 'Z')
+                    result.Append((char)('A' + plateRandom.Next(26)));
+                else if (c >= 'a' && c <= 'z')
+                    result.Append((char)('a' + plateRandom.Next(26)));
+                else
+                    result.Append(c);
+            }
+
+            return result.ToString();
+        }
+
+        /// <summary>
+        /// 存档里所有车辆的车牌，用于避免重号。
+        /// </summary>
+        private List<string> GetExistingPlates()
+        {
+            List<string> plates = new List<string>();
+
+            if (SiiNunitData == null)
+                return plates;
+
+            foreach (KeyValuePair<string, dynamic> item in SiiNunitData.SiiNitems)
+            {
+                Save.Items.Vehicle vehicle = item.Value as Save.Items.Vehicle;
+
+                if (vehicle == null)
+                    continue;
+
+                plates.Add(vehicle.license_plate.ToString());
+            }
+
+            return plates;
+        }
+
+        /// <summary>
+        /// 把 player.my_vehicles 指认的停车记录的车辆改成目标车，
+        /// stored_vehicle_city 写成玩家车位所在车库的城市。
+        /// stored_vehicle_placement 保持原值，assigned_vehicles 槽由 SetCurrentTruck 写。
+        /// </summary>
+        private void SyncPlayerParkedVehicleRecord(string _newTruckRef, string _oldTruckRef, string _garageCity)
+        {
+            List<string> parkedSlots = GetParkedVehicleSlots();
+            List<KeyValuePair<string, Save.Items.Player_Vehicles>> slots = GetVehicleSlots();
+
+            foreach (KeyValuePair<string, Save.Items.Player_Vehicles> slot in slots)
+            {
+                if (!parkedSlots.Contains(slot.Key))
+                    continue;
+
+                if (slot.Value.vehicle != _oldTruckRef)
+                    continue;
+
+                slot.Value.vehicle = _newTruckRef;
+
+                if (IsRealRef(_garageCity))
+                    slot.Value.stored_vehicle_city = "city." + _garageCity;
+            }
+        }
+
+        /// <summary>
+        /// Sets the driven truck (1.62 player_vehicles model):
+        ///   - player.assigned_vehicles points at a slot that holds the new truck; that slot is
+        ///     never one of player.my_vehicles (see GetParkedVehicleSlots), and a fresh
         ///     player_vehicles block is added when the save has no spare one,
-        ///   - the vehicle type is written to player.assigned_vehicles_mode / my_vehicles_mode,
-        ///   - the slot that was assigned to the truck driven before is released, its parking
-        ///     slot stays untouched, so the truck keeps its parking place,
+        ///   - player.assigned_vehicles_mode / my_vehicles_mode are written as "truck",
+        ///   - the slot assigned to the truck driven before is released, its parking slot stays
+        ///     untouched, so that truck keeps its parking place,
         ///   - the player's garage driver mark moves to the new truck,
         ///   - player.trucks is never modified: the truck stays owned.
-        /// A savefile without any player_vehicles block is pre-1.62 and falls back to the legacy
-        /// player.assigned_truck field (see SetCurrentTruckLegacy).
+        /// Savefiles without any player_vehicles block are pre-1.62 and use
+        /// SetCurrentTruckLegacy instead.
+        ///
+        /// _movePlayerDriverMark: false when the caller already swapped the slots (see
+        /// SwapTruckWithDriver); the drivers array then stays as it is.
         /// </summary>
-        internal bool SetCurrentTruck(string _truckRef, out string _error)
+        internal bool SetCurrentTruck(string _truckRef, out string _error, bool _movePlayerDriverMark = true)
         {
             _error = "";
 
@@ -1577,15 +2053,15 @@ namespace TS_SE_Tool
 
             List<KeyValuePair<string, Save.Items.Player_Vehicles>> slots = GetVehicleSlots();
 
-            // Pre-1.62 saves have no vehicle slots: keep the original assigned_truck behaviour
-            // (that build also allowed the truck lent by a running quick job).
+            // No player_vehicles slots = pre-1.62 savefile: use the assigned_truck path, which
+            // also accepts the truck lent by a running quick job.
             if (slots.Count == 0)
                 return SetCurrentTruckLegacy(_truckRef, out _error);
 
             // A truck lent by the running quick job is not the player's and cannot be assigned.
             if (!IsOwnedTruck(_truckRef))
             {
-                _error = "这是当前任务提供的车辆（[快]），不属于玩家，无法设为当前卡车。\r\n请先在游戏里买下该卡车。";
+                _error = "这是当前任务提供的车辆（[快速任务]），不属于玩家，无法设为当前卡车。\r\n请先在游戏里买下该卡车。";
                 return false;
             }
 
@@ -1707,15 +2183,17 @@ namespace TS_SE_Tool
                 return false;
             }
 
-            MovePlayerDriverMark(oldTruckRef, _truckRef);
+            // 交换卡车时车位已换好，玩家司机条目不移动
+            if (_movePlayerDriverMark)
+                MovePlayerDriverMark(oldTruckRef, _truckRef);
 
             return true;
         }
 
         /// <summary>
-        /// Pre-1.62 savefiles have no player_vehicles slots: the driven truck was stored in
-        /// player.assigned_truck, and a running quick job's truck had to be moved out of
-        /// player_job.company_truck. Kept as the original behaviour for those saves.
+        /// Sets the driven truck for pre-1.62 savefiles (no player_vehicles slots):
+        /// player.assigned_truck is written, and a truck lent by a running quick job is moved
+        /// out of player_job.company_truck.
         /// </summary>
         private bool SetCurrentTruckLegacy(string _truckRef, out string _error)
         {
@@ -1783,7 +2261,6 @@ namespace TS_SE_Tool
 
             CheckTruckRepair();
         }
-        //
         public void buttonElRepair_Click(object sender, EventArgs e)
         {
             Button curbtn = sender as Button;
@@ -1822,7 +2299,6 @@ namespace TS_SE_Tool
             UpdateTruckPanelProgressBar(bi);
             CheckTruckRepair();
         }
-        //
         public void buttonElRepair_EnabledChanged(object sender, EventArgs e)
         {
             Button tmp = sender as Button;
@@ -1842,7 +2318,6 @@ namespace TS_SE_Tool
             else
                 tmp.BackgroundImage = Graphics_TSSET.ConvertBitmapToGrayscale(RefuelImg);
         }
-        //
         //"Select current truck" - jumps the dropdown to the truck the player is driving
         private void buttonUserTruckSelectCurrent_Click(object sender, EventArgs e)
         {
@@ -1888,12 +2363,29 @@ namespace TS_SE_Tool
             return false;
         }
 
+        /// <summary>
+        /// 「设为当前卡车」流程的本地化文案：当前语言缺失该键时回退到代码里的英文基准。
+        /// lang 文件里的换行写成字面量 \r\n，这里统一还原成真实换行再交给消息框。
+        /// </summary>
+        private static string TruckSwitchText(string _key, string _englishText)
+        {
+            string text = GetLocalizedText(_key, _englishText);
+
+            if (String.IsNullOrEmpty(text))
+                text = _englishText;
+
+            return text.Replace("\\r\\n", Environment.NewLine);
+        }
+
         //"Set as current truck" - writes the selected truck as the one the player drives
         private void buttonUserTruckSwitchCurrent_Click(object sender, EventArgs e)
         {
             if (SiiNunitData == null || SiiNunitData.Player == null)
             {
-                UpdateStatusBarMessage.ShowMessageBox(this, "尚未加载存档，无法设置当前卡车。", "设为当前卡车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                UpdateStatusBarMessage.ShowMessageBox(this,
+                    TruckSwitchText("truckSetCurrentNoSave", "No save file is loaded, so the current truck cannot be set."),
+                    TruckSwitchText("truckSetCurrentTitle", "Set as Current Truck"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -1901,7 +2393,10 @@ namespace TS_SE_Tool
 
             if (selectedRow == null)
             {
-                UpdateStatusBarMessage.ShowMessageBox(this, "请先在列表里选择一辆卡车。", "设为当前卡车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                UpdateStatusBarMessage.ShowMessageBox(this,
+                    TruckSwitchText("truckSetCurrentSelectFirst", "Select a truck from the list first."),
+                    TruckSwitchText("truckSetCurrentTitle", "Set as Current Truck"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -1915,9 +2410,11 @@ namespace TS_SE_Tool
             if (!IsOwnedTruck(truckRef))
             {
                 UpdateStatusBarMessage.ShowMessageBox(this,
-                    "这是当前任务提供的车辆（[快]），不属于玩家，无法设为当前卡车。\r\n"
-                    + "请先在游戏里买下该卡车。",
-                    "设为当前卡车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    TruckSwitchText("truckSetCurrentQuickJob",
+                        "This vehicle is provided by the current job ([Quick Job]) and does not belong to the player, "
+                        + "so it cannot be set as the current truck.\r\nBuy this truck in the game first."),
+                    TruckSwitchText("truckSetCurrentTitle", "Set as Current Truck"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -1935,45 +2432,69 @@ namespace TS_SE_Tool
                 // has no name for it (same as the truck list shows).
                 string driverName = GetDriverDisplayName(newTruckDriver);
 
+                // 文案模板放在语言文件里（{0} = 司机名），三种选择用同一份模板翻译。
                 DialogResult driverAnswer = UpdateStatusBarMessage.ShowMessageBox(this,
-                    "该卡车已被司机驾驶员 " + driverName + " 使用，是否调换卡车？\r\n\r\n"
-                    + "是（Yes）：调换卡车（游戏内默认做法）\r\n"
-                    + "否（No）：" + driverName + " 将无卡车可用",
-                    "调换卡车吗？", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    string.Format(TruckSwitchText("truckSetCurrentSwapText",
+                        "This truck is already used by the AI driver {0}. Swap the trucks?\r\n\r\n"
+                        + "Yes: swap the trucks (the game's default behaviour)\r\n"
+                        + "No: {0} will have no truck available\r\n"
+                        + "Cancel: cancel the operation and keep everything unchanged"), driverName),
+                    TruckSwitchText("truckSetCurrentSwapCaption", "Swap trucks?"),
+                    // 新增「取消」选项：可以中途取消调换，存档保持原样。
+                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
 
                 if (driverAnswer == DialogResult.Yes)
+                {
                     swapDriverRef = newTruckDriver;
+                }
                 else if (driverAnswer != DialogResult.No)
+                {
+                    // 「取消」（以及关闭对话框的异常返回值）：中止操作，不写回任何记录。
                     return;
+                }
             }
 
-            if (!SetCurrentTruck(truckRef, out error))
+            // 交换卡车：先换车位（玩家车位放目标车、司机车位放玩家旧车），
+            // 然后写 player.assigned_vehicles；车位不存在时不写任何记录。
+            bool swapWithDriver = IsRealRef(swapDriverRef) && IsRealRef(previousTruckRef) && previousTruckRef != truckRef;
+
+            if (swapWithDriver && !SwapTruckWithDriver(truckRef, previousTruckRef, swapDriverRef, out error))
             {
-                UpdateStatusBarMessage.ShowMessageBox(this, error, "设为当前卡车", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                UpdateStatusBarMessage.ShowMessageBox(this, error,
+                    TruckSwitchText("truckSetCurrentSwapTitle", "Swap trucks"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // "Yes" of the confirmation: the AI driver keeps a truck by taking over the one the
-            // player was driving. "No" leaves him without a truck (the mark was already moved).
-            if (IsRealRef(swapDriverRef) && IsRealRef(previousTruckRef) && previousTruckRef != truckRef)
-                MoveDriverToTruck(swapDriverRef, previousTruckRef);
+            // 交换分支里车位已经换好，玩家司机条目必须留在原车位，所以不让它再挪标记。
+            if (!SetCurrentTruck(truckRef, out error, !swapWithDriver))
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this, error,
+                    TruckSwitchText("truckSetCurrentTitle", "Set as Current Truck"),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 「否」分支不换车位，司机侧保持原样。
 
             // Rebuild the list: the "in use" mark moves to the truck that was selected, and the
             // dropdown is left on the new current truck.
             FillUserCompanyTrucksList();
 
             UpdateStatusBarMessage.ShowMessageBox(this,
-                "已把选中的卡车设为玩家当前卡车。\r\n"
-                + "请点击“保存存档”写回文件，再在游戏中读取该存档。",
-                "设为当前卡车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                TruckSwitchText("truckSetCurrentDone",
+                    "The selected truck has been set as the player's current truck.\r\n"
+                    + "Click \"Save savegame\" to write the file, then load that savegame in the game."),
+                TruckSwitchText("truckSetCurrentTitle", "Set as Current Truck"),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void buttonUserTruckVehicleEditor_Click(object sender, EventArgs e)
         {
-            // The editor still works with the pre-1.62 accessory layout only. On the new
-            // saveformat the accessory links do not match the blocks any more, so building the
-            // editor data throws (missing block / changed attribute). Show a plain notice
-            // instead of the raw exception.
+            // The editor supports the pre-1.62 accessory layout only. On the 1.62 saveformat
+            // the accessory links do not match the blocks, so building the editor data throws
+            // (missing block / changed attribute). Show a plain notice instead of the raw
+            // exception.
             try
             {
                 UserTruckDictionary.TryGetValue(comboBoxUserTruckCompanyTrucks.SelectedValue.ToString(), out UserCompanyTruckData SelectedUserCompanyTruck);
@@ -2033,13 +2554,12 @@ namespace TS_SE_Tool
                 UpdateStatusBarMessage.ShowMessageBox(this, GetLocalizedText("messageUnderDevelopment", "Work In Progress"), GetLocalizedText("FormVehicleEditor", "Vehicle Editor"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
-        //
         //Share buttons
-        // TODO(1.62): 恢复配色共享。上游实现依赖 UserTruckDictionary[...].Parts（其中存 paintjob 的
-        // PartData），而 Parts 在本分支的 UserCompanyTruckData 上已经不存在，取数据与写回两行因此
-        // 都被注释掉：复制只会产出空的 "TruckPaint"，粘贴只解析不写入。两个按钮在设计器里
-        // Enabled = false，用户点不到。恢复步骤：重新引入 paintjob 的 PartData 存储 →
-        // 取消下面两处注释 → 在设计器里打开按钮。
+        // TODO(1.62): 配色共享当前不可用。UserCompanyTruckData 上没有 paintjob 的 PartData 存储，
+        // 取数据与写回两行因此被注释掉：复制只产出空的 "TruckPaint"，粘贴只解析不写入。
+        // 两个按钮在设计器里 Enabled = false，用户点不到。
+        // 恢复步骤：给 UserCompanyTruckData 加回 paintjob 的 PartData → 取消下面两处注释 →
+        // 在设计器里打开按钮。
         private void buttonTruckPaintCopy_Click(object sender, EventArgs e)
         {
             string tempPaint = "TruckPaint\r\n";
@@ -2074,8 +2594,8 @@ namespace TS_SE_Tool
 
                     //UserTruckDictionary[comboBoxUserTruckCompanyTrucks.SelectedValue.ToString()].Parts.Find(xp => xp.PartType == "paintjob").PartData = paintstr;
 
-                    // TODO(1.62): the write-back above is disabled (see the note on the copy handler),
-                    // so say so instead of reporting a success that did not happen.
+                    // TODO(1.62): the write-back line above is commented out, so report that state
+                    // instead of a success that did not happen.
                     MessageBox.Show("Paint sharing is not available in this build yet - nothing was written.");
                 }
                 else

@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -253,23 +253,26 @@ namespace TS_SE_Tool
 
             CultureInfo ci = Thread.CurrentThread.CurrentUICulture;
 
-            string stringQT = ResourceManagerMain.GetPlainString("QuickJobTruckShort", ci),
-                   stringUT = ResourceManagerMain.GetPlainString("UsersTruckShort", ci),
-                   stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
+            string stringIU = ResourceManagerMain.GetPlainString("InUse", ci),
                    stringIM = ResourceManagerMain.GetPlainString("ItemMissing", ci),
                    stringBT = ResourceManagerMain.GetPlainString("BodyType", ci),
                    stringAC = ResourceManagerMain.GetPlainString("AxlesCount", ci),
                    stringCT = ResourceManagerMain.GetPlainString("ChainType", ci);
 
+            // The trailer origin (quick job / freight market / bought) is stored per row by
+            // GetTrailerJobTypeLabel.
             DataColumn dcDisplay = new DataColumn("DisplayMember");
             dcDisplay.Expression = string.Format(
                 "IIF(UserTrailerNameless <> 'null', " +
-                "'[' + IIF(TrailerState <> '3', IIF(TrailerType = '0', '" + stringQT + "' ,'" + stringUT + "') ,'S') +'] ' + " +
+                "'[' + IIF(TrailerState <> '3', {0}, 'S') +'] ' + " +
                 "IIF(GarageName <> '', {1} +' || ','') + " +
                 "{2} + IIF(DriverName <> 'null', ' || " + stringIU + " - ' + {3},''), '" + stringIM + "')",
                 "TrailerType", "GarageName", "TrailerName", "DriverName", "TrailerState");
             combDT.Columns.Add(dcDisplay);
             //
+
+            // Trailer the player is using right now, used to mark and select it in the list.
+            string currentTrailerRef = GetCurrentTrailerRef();
 
             combDT.Rows.Add("null"); // -- NONE --
             //
@@ -289,13 +292,12 @@ namespace TS_SE_Tool
                 {
                     string trailerNameless = UserTrailer.Key; //link
                     string tmpTrailerName = "", tmpGarageName = "", tmpDriverName = "";
-                    byte tmpTrailerType = 0, tmpTruckState = 1;                    
+                    string tmpTrailerType = GetTrailerJobTypeLabel(UserTrailer.Value);
+                    byte tmpTruckState = 1;
 
-                    //Quick job or Bought
+                    //Bought by the player
                     if (UserTrailer.Value.Users)
                     {
-                        tmpTrailerType = 1;
-
                         tmpTruckState = 2;
 
                         Garages tmpGrg = GaragesList.Find(x => x.Trailers.Contains(trailerNameless));
@@ -371,6 +373,11 @@ namespace TS_SE_Tool
                         }
                     }
 
+                    // Mark the trailer that is in use, so a trailer parked in a garage is not
+                    // mistaken for a free one.
+                    if (IsRealRef(currentTrailerRef) && trailerNameless == currentTrailerRef)
+                        tmpDriverName = "> " + Utilities.TextUtilities.FromHexToString(Globals.SelectedProfile);
+
                     //
                     combDT.Rows.Add(trailerNameless, tmpTrailerType, tmpTrailerName, tmpGarageName, tmpDriverName, tmpTruckState);
                 }
@@ -385,13 +392,140 @@ namespace TS_SE_Tool
             if (combDT.Rows.Count > 1)
             {
                 comboBoxUserTrailerCompanyTrailers.Enabled = true;
+
+                // Open the page on the trailer that is in use.
+                if (IsRealRef(currentTrailerRef))
+                    comboBoxUserTrailerCompanyTrailers.SelectedValue = currentTrailerRef;
+
+                // The used trailer can be missing from the list (a trailer whose save block has no
+                // accessories is skipped above). The combobox then keeps its default selection,
+                // which is the "--- none ---" row: the details panel and both current-trailer
+                // buttons would stay disabled for a trailer that is in use. Do not touch the
+                // selection when nothing is attached - "--- none ---" is the right state then.
+                if (IsRealRef(currentTrailerRef) && !IsTrailerInList(currentTrailerRef))
+                    comboBoxUserTrailerCompanyTrailers.SelectedIndex = GetFirstTrailerRowIndex();
             }
             else
             {
                 comboBoxUserTrailerCompanyTrailers.Enabled = false;
+
+                comboBoxUserTrailerCompanyTrailers.SelectedValue = "null";
+            }
+        }
+
+        /// <summary>
+        /// Index of the first list entry that names a trailer. The list starts with the
+        /// "--- none ---" row, and 0 is returned when that is the only one, so a selection
+        /// always exists.
+        /// </summary>
+        private int GetFirstTrailerRowIndex()
+        {
+            for (int i = 0; i < comboBoxUserTrailerCompanyTrailers.Items.Count; i++)
+            {
+                DataRowView row = comboBoxUserTrailerCompanyTrailers.Items[i] as DataRowView;
+
+                if (row != null && IsRealRef(row.Row[0].ToString()))
+                    return i;
             }
 
-            comboBoxUserTrailerCompanyTrailers.SelectedValue = SiiNunitData.Player.assigned_trailer;
+            return 0;
+        }
+
+        /// <summary>
+        /// True when the given trailer link has a row in the trailer dropdown.
+        /// </summary>
+        private bool IsTrailerInList(string _trailerRef)
+        {
+            DataTable combDT = comboBoxUserTrailerCompanyTrailers.DataSource as DataTable;
+
+            if (combDT == null)
+                return false;
+
+            foreach (DataRow row in combDT.Rows)
+                if (row[0].ToString() == _trailerRef)
+                    return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Label shown in the trailer dropdown. A bought trailer stays a bought trailer even when
+        /// it is used for a cargo market job. A company trailer comes from player_job: a company
+        /// truck means a quick job, a company trailer without a company truck means the freight
+        /// market. Simplified Chinese shows these names; other languages keep the original short
+        /// label (Q for a company trailer, U for a bought one).
+        /// </summary>
+        private string GetTrailerJobTypeLabel(UserCompanyTrailerData _trailerData)
+        {
+            bool chineseLabels = IsSimplifiedChineseUI();
+
+            if (_trailerData.Users)
+                return chineseLabels ? "玩家购入" : "U";
+
+            Save.Items.Player_Job job = SiiNunitData == null ? null : SiiNunitData.Player_Job;
+
+            if (job == null)
+                return chineseLabels ? "玩家购入" : "U"; // No job block: fall back to the bought-trailer label.
+
+            if (IsRealRef(job.company_truck))
+                return chineseLabels ? "快速任务" : "Q";
+
+            return chineseLabels ? "货运市场" : "Q";
+        }
+
+        /// <summary>
+        /// A trailer that belongs to the player (player.trailers). The trailer lent by a running
+        /// quick job is listed in the dropdown as well ([快速任务]).
+        /// </summary>
+        internal bool IsOwnedTrailer(string _trailerRef)
+        {
+            if (SiiNunitData == null || SiiNunitData.Player == null || !IsRealRef(_trailerRef))
+                return false;
+
+            try
+            {
+                return SiiNunitData.Player.trailers != null && SiiNunitData.Player.trailers.Contains(_trailerRef);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The trailer the player is currently using.
+        ///
+        /// 1.62 does not use player.assigned_trailer any more - it reads "null" even while a
+        /// trailer is attached (verified on the ETS2 1.62 save samples). The attached trailer is
+        /// the one stored in the player_vehicles slot named by player.assigned_vehicles, i.e. the
+        /// slot of the vehicle that is being driven. The legacy fields and the trailer lent by the
+        /// running job are kept as fallbacks so pre-1.62 savefiles keep working.
+        /// </summary>
+        internal string GetCurrentTrailerRef()
+        {
+            if (SiiNunitData == null || SiiNunitData.Player == null)
+                return "null";
+
+            // 1) the trailer of the driven vehicle's slot (1.62)
+            string assignedSlotKey = GetAssignedSlotKey();
+
+            if (IsRealRef(assignedSlotKey))
+                foreach (KeyValuePair<string, Save.Items.Player_Vehicles> slot in GetVehicleSlots())
+                    if (slot.Key == assignedSlotKey && IsRealRef(slot.Value.trailer))
+                        return slot.Value.trailer;
+
+            // 2) legacy saves keep the trailer on the player unit
+            if (IsRealRef(SiiNunitData.Player.assigned_trailer))
+                return SiiNunitData.Player.assigned_trailer;
+
+            if (IsRealRef(SiiNunitData.Player.my_trailer))
+                return SiiNunitData.Player.my_trailer;
+
+            // 3) the trailer lent by the running job (quick job / freight market)
+            if (SiiNunitData.Player_Job != null && IsRealRef(SiiNunitData.Player_Job.company_trailer))
+                return SiiNunitData.Player_Job.company_trailer;
+
+            return "null";
         }
         //
         private void UpdateTrailerPanelDetails()
@@ -428,6 +562,7 @@ namespace TS_SE_Tool
                       _unfixableWear = 0,
                       _permanentWear = 0;
                 string partType = "";
+                bool cargoEmpty = false;
 
                 // Get part type
                 try
@@ -492,7 +627,19 @@ namespace TS_SE_Tool
 
                 if (partLabel != null)
                 {
-                    string pnlText = SetTrailerPartLabelText(trailerNameless, SelectedUserCompanyTrailer.TrailerMainData, partType);
+                    string pnlText = null;
+
+                    try
+                    {
+                        pnlText = SetTrailerPartLabelText(trailerNameless, SelectedUserCompanyTrailer.TrailerMainData, partType);
+                    }
+                    catch
+                    {
+                        // A savefile (or a mod) can hold an accessory this build cannot read. Keep the
+                        // row readable instead of letting the exception abort the whole details
+                        // update, which used to leave the part rows empty.
+                        pnlText = "none";
+                    }
 
                     if (pnlText == null)
                     {
@@ -506,6 +653,8 @@ namespace TS_SE_Tool
                     {
                         partLabel.Text = pnlText;
                         toolTipMain.SetToolTip(partLabel, pnlText);
+
+                        cargoEmpty = partType == "cargo" && pnlText == "none";
                     }
                 }
                 //===
@@ -518,6 +667,14 @@ namespace TS_SE_Tool
                     repairButton.Enabled = true;
 
                 //===
+
+                // No cargo loaded: leave the row empty instead of showing zero wear as a full green bar.
+                if (cargoEmpty)
+                {
+                    progressBarPanel.BackgroundImage = null;
+
+                    return;
+                }
 
                 float totalWear = _wear + _unfixableWear + _permanentWear;
 
@@ -619,52 +776,35 @@ namespace TS_SE_Tool
         private string SetTrailerPartLabelText(string _trailerNameless, Save.Items.Trailer _trailerMainData, string _partType)
         {
             string pnlText = "";
-            bool accExist = true;
 
             if (_partType == "cargo")
             {
-                //player_job
-                if (SiiNunitData.Player.assigned_trailer == _trailerNameless)
+                // The trailer in use takes its cargo from player_job, any other trailer from the
+                // AI driver assigned to it.
+                if (GetCurrentTrailerRef() == _trailerNameless)
                 {
                     if (SiiNunitData.Player_Job != null)
-                    {
-                        string tmpCargo = SiiNunitData.Player_Job.cargo.Split(new char[] { '.' }).Last();
-
-                        if (CargoLngDict.TryGetValue(tmpCargo, out string value))
-                        {
-                            if (!string.IsNullOrEmpty(value))
-                                pnlText = value;
-                            else
-                                pnlText = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value);
-                        }
-                    }
-                    else
-                    {
-                        accExist = false;
-                    }
+                        pnlText = GetCargoDisplayName(SiiNunitData.Player_Job.cargo);
                 }
                 else
                 {
-                    //drivers job
                     var tmp = UserDriverDictionary.Select(tx => tx.Value).Where(tX => tX.AssignedTrailer == _trailerNameless).ToList();
 
                     if (tmp != null && tmp.Count > 0)
-                    {
-                        string tmpCargo = tmp[0].DriverJob.Cargo;
-
-                        if (CargoLngDict.TryGetValue(tmpCargo, out string value))
-                        {
-                            if (!string.IsNullOrEmpty(value))
-                                pnlText = value;
-                            else
-                                pnlText = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(value);
-                        }
-                    }
-                    else
-                    {
-                        accExist = false;
-                    }
+                        pnlText = GetCargoDisplayName(tmp[0].DriverJob.Cargo);
                 }
+
+                // The trailer itself knows which cargo it carries (its cargo accessory). That is
+                // the only source for an owned trailer used by a cargo market job: the job keeps
+                // player_job.company_trailer at "null" for those, and this build never fills the
+                // AI driver job cargo in.
+                if (pnlText == "")
+                    pnlText = GetTrailerCargoDisplayName(_trailerMainData);
+
+                // A Special Transport job (player_job.special points at an oversize_offer) carries
+                // oversize cargo; tag the name so the trailer tab shows the job type right away.
+                if (!string.IsNullOrEmpty(pnlText) && pnlText != "none" && IsSpecialTransportJob())
+                    pnlText += IsSimplifiedChineseUI() ? "（⚠特种运输）" : "（⚠Special Transport）";
             }
             else
             {
@@ -720,13 +860,73 @@ namespace TS_SE_Tool
                 }
             }
 
-            if (!accExist)            
-                return null;            
-
             if (pnlText == "")
                 pnlText = "none";
 
             return pnlText;
+        }
+
+        /// <summary>
+        /// 当前进行的任务是否为特种运输（Special Transport）。
+        /// 这类存档会把 player_job.special 指向一个 oversize_offer，普通任务则为 "null"。
+        /// </summary>
+        private bool IsSpecialTransportJob()
+        {
+            if (SiiNunitData == null || SiiNunitData.Player_Job == null)
+                return false;
+
+            string special = SiiNunitData.Player_Job.special;
+
+            return !string.IsNullOrEmpty(special) && special != "null";
+        }
+
+        /// <summary>
+        /// Display name of a "cargo.xxx" link, translated when the language file knows it.
+        /// </summary>
+        private string GetCargoDisplayName(string _cargoLink)
+        {
+            if (string.IsNullOrEmpty(_cargoLink))
+                return "";
+
+            string cargoName = _cargoLink.Split(new char[] { '.' }).Last();
+
+            if (string.IsNullOrEmpty(cargoName))
+                return "";
+
+            if (CargoLngDict.TryGetValue(cargoName, out string value) && !string.IsNullOrEmpty(value))
+                return value;
+
+            return CultureInfo.InvariantCulture.TextInfo.ToTitleCase(cargoName);
+        }
+
+        /// <summary>
+        /// Cargo the given trailer currently carries, read from the cargo accessory the game adds
+        /// to a trailer while cargo is loaded on it.
+        /// </summary>
+        private string GetTrailerCargoDisplayName(Save.Items.Trailer _trailerMainData)
+        {
+            if (_trailerMainData == null || _trailerMainData.accessories == null || SiiNunitData == null)
+                return "";
+
+            foreach (string accLink in _trailerMainData.accessories)
+            {
+                if (string.IsNullOrEmpty(accLink) || !SiiNunitData.SiiNitems.ContainsKey(accLink))
+                    continue;
+
+                dynamic accessoryDyn = SiiNunitData.SiiNitems[accLink];
+
+                if (accessoryDyn.GetType().Name != "Vehicle_Cargo_Accessory")
+                    continue;
+
+                Save.Items.Vehicle_Cargo_Accessory cargoAccessory = (Save.Items.Vehicle_Cargo_Accessory)accessoryDyn;
+
+                string cargoName = GetCargoDisplayName(cargoAccessory.cargo_data);
+
+                if (cargoName != "")
+                    return cargoName;
+            }
+
+            return "";
         }
 
         private void CheckTrailerRepair()
@@ -951,14 +1151,127 @@ namespace TS_SE_Tool
         }
 
         //
+        //"Player's current trailer" - jumps the dropdown to the trailer that is being used
         private void buttonUserTrailerSelectCurrent_Click(object sender, EventArgs e)
         {
-            comboBoxUserTrailerCompanyTrailers.SelectedValue = SiiNunitData.Player.assigned_trailer;
+            if (SiiNunitData == null || SiiNunitData.Player == null)
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this, "尚未加载存档。", "玩家当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string currentTrailerRef = GetCurrentTrailerRef();
+
+            if (!IsRealRef(currentTrailerRef) || !IsTrailerInList(currentTrailerRef))
+            {
+                // Nothing is attached right now (or the attached trailer is not listed because the
+                // save has no accessories for it) - say so instead of leaving the click without any
+                // visible reaction.
+                UpdateStatusBarMessage.ShowMessageBox(this,
+                    "没能找到玩家当前使用的挂车。\r\n"
+                    + "如果游戏里正挂着挂车，请重新载入该存档后再试。",
+                    "玩家当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            comboBoxUserTrailerCompanyTrailers.SelectedValue = currentTrailerRef;
+
+            if (comboBoxUserTrailerCompanyTrailers.SelectedIndex >= 0)
+                comboBoxUserTrailerCompanyTrailers.Focus();
         }
 
+        //"Set as the player's current trailer" - writes the selected trailer as the used one
         private void buttonUserTrailerSwitchCurrent_Click(object sender, EventArgs e)
         {
-            SiiNunitData.Player.assigned_trailer = comboBoxUserTrailerCompanyTrailers.SelectedValue.ToString();
+            if (SiiNunitData == null || SiiNunitData.Player == null)
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this, "尚未加载存档，无法设置当前挂车。", "设为当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            DataRowView selectedRow = comboBoxUserTrailerCompanyTrailers.SelectedItem as DataRowView;
+
+            if (selectedRow == null)
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this, "请先在列表里选择一辆挂车。", "设为当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            // column 0 = the trailer link (player.trailers / the trailer lent by the running job)
+            string trailerRef = selectedRow.Row[0].ToString();
+
+            if (!IsRealRef(trailerRef))
+                return;
+
+            // A trailer lent by the running quick job cannot be the player's current trailer.
+            if (!IsOwnedTrailer(trailerRef))
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this,
+                    "这是当前任务提供的挂车（[快速任务]），不属于玩家，无法设为当前挂车。\r\n"
+                    + "请先在游戏里买下该挂车。",
+                    "设为当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string error = "";
+
+            if (!SetCurrentTrailer(trailerRef, out error))
+            {
+                UpdateStatusBarMessage.ShowMessageBox(this, error, "设为当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Re-read the list so the "in use" mark and the selection follow the new trailer.
+            FillUserCompanyTrailerList();
+
+            UpdateStatusBarMessage.ShowMessageBox(this,
+                "已把选中的挂车设为玩家当前挂车。\r\n"
+                + "请点击“保存存档”写回文件，再在游戏中读取该存档。",
+                "设为当前挂车", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        /// <summary>
+        /// Stores the given trailer as the one the player uses. Writes the legacy
+        /// player.assigned_trailer and the player_vehicles slot of the driven vehicle.
+        /// </summary>
+        internal bool SetCurrentTrailer(string _trailerRef, out string _error)
+        {
+            _error = "";
+
+            if (SiiNunitData == null || SiiNunitData.Player == null)
+            {
+                _error = "尚未加载存档，无法设置当前挂车。";
+                return false;
+            }
+
+            if (!IsRealRef(_trailerRef))
+            {
+                _error = "没有选中有效的挂车。";
+                return false;
+            }
+
+            // legacy field: written by the game before 1.62, harmless in newer saves
+            SiiNunitData.Player.assigned_trailer = _trailerRef;
+
+            string assignedSlotKey = GetAssignedSlotKey();
+
+            if (!IsRealRef(assignedSlotKey))
+                return true;
+
+            List<KeyValuePair<string, Save.Items.Player_Vehicles>> slots = GetVehicleSlots();
+
+            foreach (KeyValuePair<string, Save.Items.Player_Vehicles> slot in slots)
+                if (slot.Key == assignedSlotKey)
+                {
+                    slot.Value.trailer = _trailerRef;
+                    slot.Value.stored_trailer_attached = true;
+
+                    return true;
+                }
+
+            // The assignment slot is not part of the save (it was never read as a player_vehicles
+            // block), so only the legacy field could be written.
+            return true;
         }
         //Details
         public void buttonTrailerElRepair_Click(object sender, EventArgs e)

@@ -14,6 +14,8 @@ namespace TS_SE_Tool.Save.Items
         internal List<string> slot_name { get; set; } = new List<string>();
         internal List<string> slot_hookup { get; set; } = new List<string>();
 
+        internal SCS_Float_3 paint_color { get; set; } = new SCS_Float_3();
+
         internal string data_path { get; set; } = "";
         internal SaveNumber refund { get; set; } = 0;
 
@@ -78,6 +80,12 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case "paint_color":
+                            {
+                                paint_color = new SCS_Float_3(dataLine);
+                                break;
+                            }
+
                         case "data_path":
                             {
                                 data_path = dataLine;
@@ -122,6 +130,8 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" slot_hookup: " + slot_hookup.Count);
             for (int i = 0; i < slot_hookup.Count; i++)
                 returnSB.AppendLine(" slot_hookup[" + i + "]: " + slot_hookup[i]);
+
+            returnSB.AppendLine(" paint_color: " + paint_color.ToString());
 
             returnSB.AppendLine(" data_path: " + data_path);
             returnSB.AppendLine(" refund: " + refund.ToString());

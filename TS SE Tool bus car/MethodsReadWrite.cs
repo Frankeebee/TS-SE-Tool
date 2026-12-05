@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -316,18 +316,30 @@ namespace TS_SE_Tool
 
             //=== Profile
 
-// skill icons (v1.62 bus skills) - slot = save field order = in-game UI row:
-            // 0 Longer Duties, 1 Demanding Timetables, 2 Premium Service,
-            // 3 Cushioned Journey, 4 Passenger Favourite, 5 Ecodriving.
-            // The six files come from the game's material/ui/skills/*.dds. The two satisfaction
-            // textures are named after the effect, not after the GUI skill name:
-            // Premium Service uses the star medal (sat_decrease.dds) and Passenger Favourite the
-            // cupped-hands heart (sat_increase.dds). Verified with the 7 decrypted bus saves:
-            // "Premium Service +1" writes satisfaction_decrease, "Passenger Favourite +1" writes
-            // satisfaction_increase. Do not re-sort these two by file name.
+            // Bus skill icons, one per row; slot = save field order = in-game UI row:
+            //   0 Longer Duties        -> long_duty.dds
+            //   1 Demanding Timetables -> tight_sched.dds
+            //   2 Premium Service      -> sat_decrease.dds
+            //   3 Cushioned Journey    -> low_accel.dds
+            //   4 Passenger Favourite  -> sat_increase.dds
+            //   5 Ecodriving           -> skill_mechanical.dds
+            // The art comes from the game's material/ui/skills/*.dds. The two satisfaction
+            // textures are named after the effect rather than the GUI skill (slot 2 is the star
+            // medal, slot 4 the cupped-hands heart), so never re-sort them by file name.
+            // Those DDS only carry per-channel coverage; the real colours live in the matching
+            // .mat (ui.sdf.rfx: aux[1] neutral, aux[2] accent) as linear values. The shipped
+            // files are pre-tinted with the sRGB result (#CCCCCC / #E6E6E6 + #FAB003), which is
+            // what makes the panel match the game once a save is loaded.
             imgPaths = new string[] { @"img\UI\Profile\long_duty.dds", @"img\UI\Profile\tight_sched.dds", @"img\UI\Profile\sat_decrease.dds", @"img\UI\Profile\low_accel.dds",
                                       @"img\UI\Profile\sat_increase.dds", @"img\UI\Profile\skill_mechanical.dds" };
             SkillImgS = Graphics_TSSET.ddsImgLoader(imgPaths, 64, 64).images;
+
+            // The same six icons in flat grey, shown while no save is loaded. Desaturating the
+            // coloured set at runtime left a tinted outline, so the grey art ships separately.
+            // Keep both lists in sync: same slots, same file names, only the folder differs.
+            imgPaths = new string[] { @"img\UI\Profile\grey\long_duty.dds", @"img\UI\Profile\grey\tight_sched.dds", @"img\UI\Profile\grey\sat_decrease.dds", @"img\UI\Profile\grey\low_accel.dds",
+                                      @"img\UI\Profile\grey\sat_increase.dds", @"img\UI\Profile\grey\skill_mechanical.dds" };
+            SkillImgSGrey = Graphics_TSSET.ddsImgLoader(imgPaths, 64, 64).images;
 
             // ADR icons
             imgPaths = new string[] { @"img\" + GameType + @"\adr_1.dds", @"img\" + GameType + @"\adr_2.dds", @"img\" + GameType + @"\adr_3.dds", 

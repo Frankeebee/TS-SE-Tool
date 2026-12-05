@@ -327,10 +327,9 @@ namespace TS_SE_Tool.SCS
                         + (LicensePlateIMG.Height / 2 - (DownMostPxl - TopMostPxl) / 2);
 
             int plateWidth = LicensePlateIMG.Width;
-            // Keep a real safety band on BOTH ends. 16 px on the 512 px source plate scales to
-            // ~2 px at the 64 px UI size, which is too tight for glyphs with a wide side
-            // bearing (0/4/7); the explicit floor of 4 px keeps them off the frame.
-            int margin = Math.Max(4, plateWidth / 32);
+            // Safety band on both ends: 32 px on a 512 px source plate is ~4 px at the 64 px UI
+            // size, enough for glyphs whose last stroke sits on the glyph edge (e.g. the "4" crossbar).
+            int margin = Math.Max(8, plateWidth / 16);
             int safeL = margin, safeR = plateWidth - margin;
             int usable = safeR - safeL;
 

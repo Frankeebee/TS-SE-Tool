@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -239,7 +239,7 @@ namespace TS_SE_Tool
             this.buttonSpecialThanks.Name = "buttonSpecialThanks";
             this.buttonSpecialThanks.Size = new System.Drawing.Size(259, 23);
             this.buttonSpecialThanks.TabIndex = 30;
-            this.buttonSpecialThanks.Text = "特别鸣谢";
+            this.buttonSpecialThanks.Text = FormMain.GetLocalizedText("bcThanksTitle", "Special Thanks");
             this.buttonSpecialThanks.UseVisualStyleBackColor = true;
             this.buttonSpecialThanks.Click += new System.EventHandler(this.buttonSpecialThanks_Click);
             // 

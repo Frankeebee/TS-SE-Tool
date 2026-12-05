@@ -237,18 +237,20 @@ namespace TS_SE_Tool
             UpdateUserColorsButtons();
         }
 
-        // 等级名称标签当前显示的英文名称（语言切换时用它重新取当前语言的译文）
-        private string playerLevelNameKey = "Newbie";
+        // 存档里最近一次解析出的等级英文名称，作为取当前语言译文的键。
+        private string playerLevelNameKey;
 
         /// <summary>
-        /// 语言切换后按当前 UI 语言刷新等级名称标签；尚未加载存档时显示默认的最低等级名称。
+        /// 语言切换后按当前 UI 语言刷新等级名称标签。尚未加载存档时保持占位符。
         /// </summary>
         private void ApplyPlayerLevelNameText()
         {
             if (labelPlayerLevelName == null)
                 return;
 
-            labelPlayerLevelName.Text = GetLocalizedPlayerLevelName(playerLevelNameKey);
+            labelPlayerLevelName.Text = SiiNunitData == null || string.IsNullOrEmpty(playerLevelNameKey)
+                ? "*****"
+                : GetLocalizedPlayerLevelName(playerLevelNameKey);
         }
 
         private void FormUpdatePlayerLevel()
